@@ -3,20 +3,12 @@ import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import type { BloomEffect } from 'postprocessing'
 import { U } from './uniforms'
+import { leafSpots } from './StoryLeaves'
 
-import { CHAPTERS } from '../data/chapters'
-
-// Each chapter moves the camera to its glowing marker: down the crown, the trunk, then under the soil.
-// The look target is nudged sideways so the marker sits opposite the text panel.
-const KEYS = [
-  { id: 'top', pos: [0, 4.6, 19], look: [0, 6.0, 0], glow: 0.8, root: 0 },
-  ...CHAPTERS.map((c) => ({ id: c.id, pos: c.cam.pos, look: c.cam.look, glow: c.glow, root: c.root })),
-  { id: 'contact', pos: [0.8, 7.4, 15], look: [0.5, 7.6, 0], glow: 1.45, root: 0 },
-]
-
-const posCurve = new THREE.CatmullRomCurve3(KEYS.map((key) => new THREE.Vector3(key.pos[0], key.pos[1], key.pos[2])))
-const lookCurve = new THREE.CatmullRomCurve3(KEYS.map((key) => new THREE.Vector3(key.look[0], key.look[1], key.look[2])))
-const smooth = (x: number) => x * x * (3 - 2 * x)
+const SECTIONS = ['top', 'about', 'services', 'work', 'process', 'contact']
+// where each leaf sits on screen: 1 = right, -1 = left, 0 = centre
+const SIDES = [1, 0, 1, -1, 0]
+const ZOOM = 6 // camera distance from a leaf (smaller = closer)
 
 export default function SceneDriver({ bloomRef, reduceMotion, onSlow }: {
   bloomRef: RefObject<BloomEffect | null>
@@ -26,18 +18,15 @@ export default function SceneDriver({ bloomRef, reduceMotion, onSlow }: {
   const { camera, gl, size } = useThree()
   const anchors = useRef<number[]>([])
   const t = useRef(0)
-  const mouse = useRef({ x: 0, y: 0, sx: 0, sy: 0 })
-  const tmpPos = useRef(new THREE.Vector3())
-  const tmpLook = useRef(new THREE.Vector3())
   const perf = useRef({ frames: 0, acc: 0, n: 0 })
 
   useEffect(() => {
     const compute = () => {
       const vh = window.innerHeight
       const max = document.documentElement.scrollHeight - vh
-      const points = KEYS.map((key, i) => {
+      const points = SECTIONS.map((id, i) => {
         if (i === 0) return 0
-        const el = document.getElementById(key.id)
+        const el = document.getElementById(id)
         const top = el ? el.getBoundingClientRect().top + window.scrollY : 0
         return Math.max(top - vh * 0.38, 0)
       })
@@ -48,15 +37,9 @@ export default function SceneDriver({ bloomRef, reduceMotion, onSlow }: {
     const resize = new ResizeObserver(compute)
     resize.observe(document.body)
     window.addEventListener('resize', compute)
-    const move = (event: PointerEvent) => {
-      mouse.current.x = (event.clientX / window.innerWidth) * 2 - 1
-      mouse.current.y = (event.clientY / window.innerHeight) * 2 - 1
-    }
-    window.addEventListener('pointermove', move)
     return () => {
       resize.disconnect()
       window.removeEventListener('resize', compute)
-      window.removeEventListener('pointermove', move)
     }
   }, [])
 
@@ -81,30 +64,42 @@ export default function SceneDriver({ bloomRef, reduceMotion, onSlow }: {
     if (points.length) {
       let i = 0
       while (i < points.length - 2 && y >= points[i + 1]) i++
-      const fraction = THREE.MathUtils.clamp((y - points[i]) / (points[i + 1] - points[i]), 0, 1)
-      target = (i + smooth(fraction)) / (KEYS.length - 1)
+      target = i + THREE.MathUtils.clamp((y - points[i]) / (points[i + 1] - points[i]), 0, 1)
     }
-    t.current = THREE.MathUtils.damp(t.current, target, reduceMotion ? 8 : 2.1, delta)
-    posCurve.getPoint(t.current, tmpPos.current)
-    lookCurve.getPoint(t.current, tmpLook.current)
+    t.current = THREE.MathUtils.damp(t.current, target, reduceMotion ? 8 : 2.5, delta)
 
     const aspect = size.width / size.height
-    const scale = aspect < 1.2 ? 1 + (1.2 - aspect) * 1.05 : 1
-    tmpPos.current.sub(tmpLook.current).multiplyScalar(scale).add(tmpLook.current)
+    const fit = aspect < 1.2 ? 1 + (1.2 - aspect) * 1.05 : 1
 
-    const pointer = mouse.current
-    pointer.sx = THREE.MathUtils.damp(pointer.sx, pointer.x, 2, delta)
-    pointer.sy = THREE.MathUtils.damp(pointer.sy, pointer.y, 2, delta)
-    const drift = reduceMotion ? 0 : Math.sin(state.clock.elapsedTime * 0.1) * 0.22
-    camera.position.set(tmpPos.current.x + pointer.sx * 0.38 + drift, tmpPos.current.y - pointer.sy * 0.22, tmpPos.current.z)
-    camera.lookAt(tmpLook.current)
+    // one view of the whole tree, then one for each leaf, always turning the same way
+    let previous = 0
+    const views = [
+            { angle: 0, r: 30 * fit, y: 6, lookR: 0, lookY: 6, side: 0 },
+      ...leafSpots.map(({ center }, n) => {
+        let angle = Math.atan2(center.x, center.z)
+        while (angle < previous) angle += Math.PI * 2
+        previous = angle
+        const lookR = Math.hypot(center.x, center.z)
+        return { angle, r: lookR + ZOOM * fit, y: center.y, lookR, lookY: center.y, side: aspect < 1.2 ? 0 : SIDES[n] }
+      }),
+    ]
+    if (views.length < 2) return
 
-    const glowPosition = t.current * (KEYS.length - 1)
-    const index = Math.min(Math.floor(glowPosition), KEYS.length - 2)
-    const glow = THREE.MathUtils.lerp(KEYS[index].glow, KEYS[index + 1].glow, glowPosition - index)
-    U.uGlow.value = glow
-    U.uRoot.value = THREE.MathUtils.lerp(KEYS[index].root, KEYS[index + 1].root, glowPosition - index)
-    if (bloomRef.current) bloomRef.current.intensity = 0.5 + glow * 0.65
+    const i = THREE.MathUtils.clamp(Math.floor(t.current), 0, views.length - 2)
+    const f = THREE.MathUtils.smoothstep(t.current - i, 0.15, 0.85)
+    const mix = (k: keyof (typeof views)[number]) => THREE.MathUtils.lerp(views[i][k], views[i + 1][k], f)
+
+    const angle = mix('angle')
+    const r = mix('r') + Math.sin(f * Math.PI) * 3
+    const lookR = mix('lookR')
+    const shift = mix('side') * 2
+    const sx = -Math.cos(angle) * shift
+    const sz = Math.sin(angle) * shift
+    camera.position.set(Math.sin(angle) * r + sx, mix('y'), Math.cos(angle) * r + sz)
+    camera.lookAt(Math.sin(angle) * lookR + sx, mix('lookY'), Math.cos(angle) * lookR + sz)
+
+    U.uGlow.value = 1.1
+    if (bloomRef.current) bloomRef.current.intensity = 1.1
   })
 
   return null

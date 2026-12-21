@@ -1,0 +1,170 @@
+import { useMemo, useRef } from 'react'
+import * as THREE from 'three'
+import { useFrame } from '@react-three/fiber'
+
+const rand = (i: number, k = 0) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v) }
+
+function canvasTexture(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) {
+  const c = document.createElement('canvas')
+  c.width = w; c.height = h
+  draw(c.getContext('2d')!)
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  return t
+}
+
+const glow = (rgb: string) => canvasTexture(128, 128, (g) => {
+  const f = g.createRadialGradient(64, 64, 0, 64, 64, 64)
+  f.addColorStop(0, `rgba(${rgb},1)`); f.addColorStop(0.35, `rgba(${rgb},0.35)`); f.addColorStop(1, `rgba(${rgb},0)`)
+  g.fillStyle = f; g.fillRect(0, 0, 128, 128)
+})
+
+// A round moon with soft craters, lit from inside.
+const moonTexture = () => canvasTexture(512, 512, (g) => {
+  const light = g.createRadialGradient(235, 232, 10, 256, 256, 100)
+  light.addColorStop(0, '#fffaf0'); light.addColorStop(0.6, '#f6e7bd'); light.addColorStop(1, '#d9c28a')
+  g.fillStyle = light
+  g.beginPath(); g.arc(256, 256, 100, 0, Math.PI * 2); g.fill()
+  g.fillStyle = 'rgba(160,130,70,0.22)'
+  for (const [x, y, r] of [[225, 220, 24], [288, 250, 15], [245, 300, 19], [300, 205, 10], [205, 270, 9]]) {
+    g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill()
+  }
+})
+
+// Dark ring of hills on the horizon.
+function hills(radius: number, height: number, seed: number) {
+  const g = new THREE.CylinderGeometry(radius, radius, 1, 160, 1, true)
+  const p = g.getAttribute('position')
+  for (let i = 0; i < p.count; i++) {
+    const a = Math.atan2(p.getX(i), p.getZ(i))
+    const top = height * (0.6 + 0.25 * Math.sin(a * 5 + seed) + 0.15 * Math.sin(a * 13 + seed * 2))
+    p.setY(i, p.getY(i) > 0 ? top : -1)
+  }
+  return g
+}
+
+export default function Scenery() {
+  const blades = window.innerWidth < 768 ? 1500 : 7000
+  const falling = useRef<THREE.InstancedMesh>(null)
+  const lanterns = useRef<(THREE.Sprite | null)[]>([])
+  const flies = useRef<(THREE.Group | null)[]>([])
+  const halo = useRef<THREE.Sprite>(null)
+  const moon = useRef<THREE.Sprite>(null)
+
+  const tex = useMemo(() => ({
+    gold: glow('255,200,110'), moon: glow('232,205,150'), mist: glow('150,160,150'),
+    disc: moonTexture(),
+  }), [])
+  const rings = useMemo(() => [hills(48, 6, 1), hills(62, 11, 4)], [])
+  const grass = useMemo(() => {
+    const mesh = new THREE.InstancedMesh(new THREE.ConeGeometry(0.035, 0.5, 3), new THREE.MeshBasicMaterial({ color: '#4d4a22' }), blades)
+    const o = new THREE.Object3D()
+    for (let i = 0; i < blades; i++) {
+      const a = rand(i) * Math.PI * 2, r = 1.3 + Math.pow(rand(i, 1), 0.75) * 24
+      o.position.set(Math.sin(a) * r, 0.15, Math.cos(a) * r)
+      o.rotation.set((rand(i, 2) - 0.5) * 0.6, 0, (rand(i, 3) - 0.5) * 0.6)
+      o.scale.setScalar(0.5 + rand(i, 4))
+      o.updateMatrix()
+      mesh.setMatrixAt(i, o.matrix)
+    }
+    return mesh
+  }, [blades])
+  const tmp = useMemo(() => ({ o: new THREE.Object3D(), v: new THREE.Vector3(), right: new THREE.Vector3(), up: new THREE.Vector3() }), [])
+  const still = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches, [])
+
+  useFrame(({ clock, camera }) => {
+    const t = still ? 0 : clock.elapsedTime
+    const { o, v, right, up } = tmp
+
+    if (falling.current) {
+      for (let i = 0; i < 90; i++) {
+        const fall = (rand(i) + t * (0.035 + rand(i, 1) * 0.03)) % 1
+        const a = rand(i, 2) * Math.PI * 2, r = 2 + rand(i, 3) * 6
+        o.position.set(Math.sin(a) * r + Math.sin(t + i) * 0.6, 9 * (1 - fall) + 0.05, Math.cos(a) * r + Math.cos(t * 0.8 + i) * 0.6)
+        o.rotation.set(t + i, t * 0.7 + i, i)
+        o.scale.set(0.12, 0.2, 0.12)
+        o.updateMatrix()
+        falling.current.setMatrixAt(i, o.matrix)
+      }
+      falling.current.instanceMatrix.needsUpdate = true
+    }
+    lanterns.current.forEach((s, i) => {
+      if (!s) return
+      const a = rand(i, 5) * Math.PI * 2, r = 12 + rand(i, 6) * 14
+      s.position.set(Math.sin(a) * r, ((rand(i, 7) + t * 0.012) % 1) * 18, Math.cos(a) * r)
+    })
+    flies.current.forEach((f, i) => {
+      if (!f) return
+      const a = t * (0.14 + (i % 5) * 0.03) + i * 2.4, r = 7.5 + (i % 5) * 1.4
+      f.position.set(Math.sin(a) * r, 2 + (i % 7) * 1.4 + Math.sin(t * 1.5 + i) * 0.5, Math.cos(a) * r)
+      f.rotation.y = a + Math.PI / 2
+      f.children.forEach((wing, side) => { wing.rotation.z = (side ? -1 : 1) * Math.sin(t * 12 + i) * 0.9 })
+    })
+    // halo always sits behind the tree
+    v.set(-camera.position.x, 0, -camera.position.z).normalize().multiplyScalar(14)
+    halo.current?.position.set(v.x, 9, v.z)
+
+    // moon stays in the upper left of the screen
+    if (moon.current) {
+      // visible on the first screen only, gone before the About text arrives
+      const fade = Math.max(0, 1 - window.scrollY / (window.innerHeight * 0.35))
+      moon.current.material.opacity = fade
+      moon.current.visible = fade > 0
+      right.setFromMatrixColumn(camera.matrixWorld, 0)
+      up.setFromMatrixColumn(camera.matrixWorld, 1)
+      camera.getWorldDirection(v)
+      moon.current.position.copy(camera.position).addScaledVector(v, 32).addScaledVector(right, -15).addScaledVector(up, 5.5)
+    }
+  })
+
+  return (
+    <group>
+      {rings.map((g, i) => (
+        <mesh key={i} geometry={g}>
+          <meshBasicMaterial color={i ? '#0d1210' : '#121914'} side={THREE.BackSide} fog={false} />
+        </mesh>
+      ))}
+      <sprite ref={halo} scale={[22, 22, 1]}>
+        <spriteMaterial map={tex.moon} transparent opacity={0.2} depthWrite={false} fog={false} />
+      </sprite>
+      <primitive object={grass} />
+      {Array.from({ length: 90 }, (_, i) => {
+        const a = rand(i, 8) * Math.PI * 2, r = 1.8 + rand(i, 9) * 14
+        return (
+          <sprite key={i} position={[Math.sin(a) * r, 0.3, Math.cos(a) * r]} scale={[0.25, 0.25, 1]}>
+            <spriteMaterial map={tex.gold} transparent depthWrite={false} />
+          </sprite>
+        )
+      })}
+      {Array.from({ length: 8 }, (_, i) => (
+        <sprite key={i} position={[Math.sin(i * 0.79) * 9, 0.6, Math.cos(i * 0.79) * 9]} scale={[11, 2.2, 1]}>
+          <spriteMaterial map={tex.mist} transparent opacity={0.09} depthWrite={false} />
+        </sprite>
+      ))}
+      <instancedMesh ref={falling} args={[undefined, undefined, 90]} frustumCulled={false}>
+        <circleGeometry args={[1, 6]} />
+        <meshBasicMaterial color="#c99b45" side={THREE.DoubleSide} />
+      </instancedMesh>
+      {Array.from({ length: 14 }, (_, i) => (
+        <sprite key={i} ref={(n) => { lanterns.current[i] = n }} scale={[0.9, 1.2, 1]}>
+          <spriteMaterial map={tex.gold} transparent opacity={0.8} depthWrite={false} />
+        </sprite>
+      ))}
+      {Array.from({ length: 16 }, (_, i) => (
+        <group key={i} ref={(n) => { flies.current[i] = n }}>
+          {[1, -1].map((side) => (
+            <group key={side}>
+              <mesh position={[side * 0.14, 0, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+                <circleGeometry args={[0.15, 5]} />
+                <meshBasicMaterial color="#e8c477" side={THREE.DoubleSide} />
+              </mesh>
+            </group>
+          ))}
+        </group>
+      ))}
+      <sprite ref={moon} scale={[9, 9, 1]}>
+        <spriteMaterial map={tex.disc} transparent depthWrite={false} fog={false} />
+      </sprite>
+    </group>
+  )
+}

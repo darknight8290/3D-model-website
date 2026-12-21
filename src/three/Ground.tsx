@@ -8,7 +8,7 @@ export default function Ground() {
       new THREE.ShaderMaterial({
         transparent: true,
         depthWrite: false,
-        uniforms: { uTime: U.uTime, uGlow: U.uGlow, uGold: U.uGold, uRoot: U.uRoot },
+        uniforms: { uTime: U.uTime, uGlow: U.uGlow, uGold: U.uGold },
         vertexShader: /* glsl */ `
           varying vec2 vP;
           void main() {
@@ -19,20 +19,20 @@ export default function Ground() {
           uniform float uTime;
           uniform float uGlow;
           uniform vec3 uGold;
-          uniform float uRoot;
           varying vec2 vP;
           void main() {
             float r = length(vP);
-            float fade = (1.0 - smoothstep(7.0, 30.0, r)) * (1.0 - uRoot * 0.94);
-            vec3 col = mix(vec3(0.43, 0.52, 0.27), vec3(0.66, 0.73, 0.46), smoothstep(0.0, 22.0, r));
-            col = mix(col, vec3(0.35, 0.27, 0.18), exp(-r * r / 5.0) * 0.55); // bare earth round the trunk
-            gl_FragColor = vec4(col, fade * 0.96);
+            float pool = exp(-r * r / 14.0) * 0.32;
+            float wave = pow(0.5 + 0.5 * sin(r * 1.3 - uTime * 0.8), 10.0) * exp(-r * 0.11) * 0.22;
+            float fade = 1.0 - smoothstep(18.0, 55.0, r);
+            vec3 col = vec3(0.028, 0.026, 0.03) + uGold * (pool + wave) * uGlow;
+            gl_FragColor = vec4(col, fade);
           }`,
       }),
     [],
   )
   return (
-    <mesh rotation-x={-Math.PI / 2} material={mat} renderOrder={0}>
+    <mesh rotation-x={-Math.PI / 2} material={mat}>
       <circleGeometry args={[60, 96]} />
     </mesh>
   )

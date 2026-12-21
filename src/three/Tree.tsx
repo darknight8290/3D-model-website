@@ -1,22 +1,17 @@
 import { useMemo } from 'react'
 import * as THREE from 'three'
-import { generateTree } from './generateTree'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { WIND_GLSL } from './wind'
 import { U } from './uniforms'
-import RootGrid from './RootGrid'
-import BranchMarkers from './BranchMarkers'
-import Meadow from './Meadow'
-import { CHAPTERS } from '../data/chapters'
+import StoryLeaves, { findSpots, type Spot } from './StoryLeaves'
 
 // Switch the crown's colour: 'gold' (warm amber, matches the site accent) or 'green'.
-const FOLIAGE_THEME: 'gold' | 'green' = 'green'
+const FOLIAGE_THEME: 'gold' | 'green' = 'gold'
 const PALETTES = {
   gold: ['#7d8a43', '#9a9a48', '#b79a47', '#c9a653', '#d9b26f', '#e6c17b', '#a8b05a'],
-  green: ['#2f6b3a', '#3f7d45', '#52904d', '#66a257', '#7bb162', '#8fbd6c', '#b5c260'],
+  green: ['#3a7a47', '#4f8f52', '#62a05a', '#76b064', '#8cbf70', '#9fc977', '#c3c36a'],
 }
-const EMISSIVE = { gold: '#4a3510', green: '#0f2a12' }
-
-const STORIES = CHAPTERS.map((c) => ({ position: c.position }))
+const EMISSIVE = { gold: '#4a3510', green: '#24502a' }
 
 // A natural, pointed leaf with a centre fold, a gentle curl and a base-to-tip colour gradient.
 // Its base sits at the origin and it points along +Y so it can be aimed outward from a twig.
@@ -31,7 +26,7 @@ function makeNaturalLeafGeometry() {
   for (let i = 0; i <= L; i++) {
     const t = i / L
     // ovate outline: widest around 40% of the length, drawn to a fine point
-    const w = 0.58 * Math.pow(Math.sin(Math.PI * Math.pow(t, 0.75)), 0.85) * (1 - 0.15 * t)
+    const w = 0.5 * Math.pow(Math.sin(Math.PI * Math.pow(t, 0.75)), 0.85) * (1 - 0.15 * t)
     for (let j = -1; j <= 1; j++) {
       const x = j * w
       const z = -Math.abs(j) * w * 0.35 + 0.18 * t * t // fold along the midrib + tip curl
@@ -55,9 +50,8 @@ function makeNaturalLeafGeometry() {
   return g
 }
 
-// Light, see-through foliage that grows along the real branches. Sparse enough that the
-// trunk and limbs stay visible, and it leaves clear space around the story leaves.
-function Foliage({ anchors, count }: { anchors: Float32Array; count: number }) {
+// Crown foliage, leaving clear space around the five story leaves.
+function Foliage({ anchors, count, spots }: { anchors: Float32Array; count: number; spots: Spot[] }) {
   const mesh = useMemo(() => {
     const geometry = makeNaturalLeafGeometry()
     const total = anchors.length / 7
@@ -69,12 +63,11 @@ function Foliage({ anchors, count }: { anchors: Float32Array; count: number }) {
     const dir = new THREE.Vector3()
     const UP = new THREE.Vector3(0, 1, 0)
     const palette = PALETTES[FOLIAGE_THEME].map((h) => new THREE.Color(h))
-    const keepClear = STORIES.map((s) => new THREE.Vector3(...s.position))
 
-    const material = new THREE.MeshStandardMaterial({
-      color: '#ffffff', vertexColors: true, roughness: 0.62, metalness: 0,
-      emissive: new THREE.Color(EMISSIVE[FOLIAGE_THEME]), emissiveIntensity: 0.12,
-      side: THREE.DoubleSide, transparent: true, opacity: 0.82, depthWrite: false,
+    const material = new THREE.MeshLambertMaterial({
+      color: '#ffffff', vertexColors: true,
+      emissive: new THREE.Color(EMISSIVE[FOLIAGE_THEME]), emissiveIntensity: 0.55,
+      side: THREE.DoubleSide, 
     })
     material.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, { uTime: U.uTime, uWind: U.uWind })
@@ -101,15 +94,21 @@ function Foliage({ anchors, count }: { anchors: Float32Array; count: number }) {
     while (placed < count && guard++ < count * 20) {
       const k = Math.floor(rand() * total) * 7
       const x = anchors[k], y = anchors[k + 1], z = anchors[k + 2]
-      if (y < 3.9) continue // keep the trunk and lower limbs bare
-      if (keepClear.some((p) => p.distanceToSquared(new THREE.Vector3(x, y, z)) < 2.4)) continue
+      if (y < 3.4) continue // keep only the short trunk bare
+      // keep the space around and in front of each golden leaf open
+      if (spots.some(({ center: c }) => {
+        const r = Math.hypot(c.x, c.z)
+        const radial = (x * c.x + z * c.z) / r
+        const sideways = Math.abs(x * c.z - z * c.x) / r
+        return radial > r - 0.6 && sideways < 0.9 && Math.abs(y - c.y) < 0.9
+      })) continue
       // aim away from the twig, with a little droop, like a real leaf on a petiole
       dir.set(anchors[k + 3], anchors[k + 4], anchors[k + 5])
       dir.multiplyScalar(0.55).add(new THREE.Vector3(rand() - 0.5, rand() - 0.35, rand() - 0.5).multiplyScalar(1.7)).normalize()
       q.setFromUnitVectors(UP, dir)
       roll.setFromAxisAngle(dir, rand() * Math.PI * 2)
       q.premultiply(roll)
-      const size = 0.24 + rand() * 0.2
+      const size = 0.32 + rand() * 0.2
       dummy.position.set(x, y, z)
       dummy.quaternion.copy(q)
       dummy.scale.set(size * (0.8 + rand() * 0.4), size * (1.0 + rand() * 0.5), size)
@@ -127,61 +126,110 @@ function Foliage({ anchors, count }: { anchors: Float32Array; count: number }) {
     leafMesh.frustumCulled = false
     leafMesh.renderOrder = 2
     return leafMesh
-  }, [anchors, count])
+  }, [anchors, count, spots])
   return <primitive object={mesh} />
 }
 
-export default function Tree({ detail, activeId, onStorySelect }: { detail: 'high' | 'low'; activeId: string; onStorySelect?: (id: string) => void }) {
-  const tree = useMemo(() => generateTree({ seed: 11, detail }), [detail])
+function seeded(seed: number) {
+  return () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296 }
+}
 
-  const barkMat = useMemo(() => {
-    const m = new THREE.MeshStandardMaterial({ color: '#4a3d31', roughness: 0.92, metalness: 0.04 })
-    m.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, { uTime: U.uTime, uWind: U.uWind, uGlow: U.uGlow, uGold: U.uGold })
-      shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', `#include <common>
-          attribute float aFlex;
-          attribute float aGlow;
-          varying float vGlow;
-          varying vec2 vUv2;
-          varying vec3 vObjPos;
-          ${WIND_GLSL}`)
-        .replace('#include <begin_vertex>', `#include <begin_vertex>
-          vGlow = aGlow;
-          vUv2 = uv;
-          vObjPos = position;
-          transformed = applyWind(transformed, aFlex);`)
-      shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', `#include <common>
-          uniform float uTime;
-          uniform float uGlow;
-          uniform vec3 uGold;
-          varying float vGlow;
-          varying vec2 vUv2;
-          varying vec3 vObjPos;
-          ${NOISE_GLSL}`)
-        .replace('#include <color_fragment>', `#include <color_fragment>
-          float ang = vUv2.x * 6.2831853;
-          vec3 bq = vec3(cos(ang) * 1.6, sin(ang) * 1.6, vUv2.y * 0.9);
-          float barkN = bfbm(bq * 2.0);
-          diffuseColor.rgb *= mix(0.45, 1.3, barkN);`)
-        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-          float pulse = 0.55 + 0.45 * sin(uTime * 0.9 - vObjPos.y * 0.9);
-          float fres = pow(1.0 - saturate(dot(normalize(normal), normalize(vViewPosition))), 2.5);
-          totalEmissiveRadiance += uGold * fres * (0.1 + 0.4 * vGlow) * 0.25;`)
+// Small twinkling lights around the tree so the sides don't look empty.
+function makeSideLights() {
+  const rand = seeded(91)
+  const count = 650
+  const positions = new Float32Array(count * 3)
+  const sizes = new Float32Array(count)
+  const phases = new Float32Array(count)
+  for (let i = 0; i < count; i++) {
+    const a = rand() * Math.PI * 2
+    const r = 9 + rand() * 13
+    positions.set([Math.sin(a) * r, 0.5 + rand() * 14, Math.cos(a) * r], i * 3)
+    sizes[i] = 0.35 + rand() * 0.9
+    phases[i] = rand()
+  }
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.BufferAttribute(positions, 3))
+  g.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1))
+  g.setAttribute('aPhase', new THREE.BufferAttribute(phases, 1))
+  return g
+}
+
+// A tube that gets thinner toward its end.
+function branch(points: THREE.Vector3[], from: number, to: number) {
+  const curve = new THREE.CatmullRomCurve3(points)
+  const segments = 16, sides = 7
+  const g = new THREE.TubeGeometry(curve, segments, 1, sides)
+  const pos = g.getAttribute('position')
+  const v = new THREE.Vector3()
+  for (let i = 0; i <= segments; i++) {
+    const center = curve.getPointAt(i / segments)
+    const radius = THREE.MathUtils.lerp(from, to, i / segments)
+    for (let j = 0; j <= sides; j++) {
+      const k = i * (sides + 1) + j
+      v.fromBufferAttribute(pos, k).sub(center).multiplyScalar(radius).add(center)
+      pos.setXYZ(k, v.x, v.y, v.z)
     }
-    return m
-  }, [])
+  }
+  return g
+}
 
-  const tipsGeo = useMemo(() => {
-    const g = new THREE.BufferGeometry()
-    g.setAttribute('position', new THREE.BufferAttribute(tree.tips.positions, 3))
-    g.setAttribute('aSize', new THREE.BufferAttribute(tree.tips.sizes, 1))
-    g.setAttribute('aPhase', new THREE.BufferAttribute(tree.tips.phases, 1))
-    return g
-  }, [tree])
+// A wide rounded crown of leaf clumps, held by one trunk and tapered branches.
+function makeTree(clumps: number) {
+  const rand = seeded(2026)
+  const data: number[] = []
+  const wood: THREE.BufferGeometry[] = []
+  const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z)
 
-  const tipsMat = useMemo(() => new THREE.ShaderMaterial({
+  wood.push(branch([v(0, 0, 0), v(0.1, 0.7, 0), v(-0.05, 1.4, 0.05), v(0, 2.2, 0)], 0.85, 0.5))
+  for (let s = 0; s < 4; s++) {
+    const a = s * Math.PI / 2
+    const x = Math.sin(a), z = Math.cos(a)
+    wood.push(branch([v(x * 0.9, 0, z * 0.9), v(x * 0.45, 0.8, z * 0.45), v(z * 0.35, 1.5, -x * 0.35), v(x * 0.3, 2.3, z * 0.3)], 0.28, 0.2))
+  }
+
+  const centers: THREE.Vector3[] = []
+  const lower = Math.round(clumps / 3) // extra clumps that fill the underside
+  for (let n = 0; n < clumps + lower; n++) {
+    const a = n * 2.39996
+    const under = n >= clumps
+    const d = under ? 0.2 + rand() * 0.65 : Math.sqrt((n + 0.5) / clumps)
+    const center = v(Math.sin(a) * d * 7.6, under ? 4.3 + rand() * 1.8 : 4.6 + Math.sqrt(1 - d * d * 0.85) * 6.6 + (rand() - 0.5), Math.cos(a) * d * 7.6)
+    centers.push(center)
+    for (let k = 0; k < 75; k++) {
+      const dir = v(rand() - 0.5, rand() - 0.5, rand() - 0.5).normalize()
+      const reach = Math.cbrt(rand())
+      data.push(center.x + dir.x * reach * 1.5, center.y + dir.y * reach * 0.85, center.z + dir.z * reach * 1.5, dir.x, dir.y, dir.z, 0.3)
+    }
+  }
+
+  // nine main limbs, then a short branch from the nearest limb to every clump
+  const limbs = Array.from({ length: 9 }, (_, i) => {
+    const a = (i / 9) * Math.PI * 2
+    const x = Math.sin(a), z = Math.cos(a)
+    const points = [v(x * 0.2, 1.6, z * 0.2), v(x * 1.4, 3.6, z * 1.4), v(x * 3.3, 5.4, z * 3.3), v(x * 5.8, 6.8 + rand(), z * 5.8)]
+    wood.push(branch(points, 0.34, 0.07))
+    return new THREE.CatmullRomCurve3(points)
+  })
+  const joints = limbs.flatMap((curve) => [0.45, 0.65, 0.85].map((t) => curve.getPointAt(t)))
+  centers.forEach((center) => {
+    const start = joints.reduce((best, p) => (p.distanceToSquared(center) < best.distanceToSquared(center) ? p : best))
+    const middle = start.clone().lerp(center, 0.5)
+    middle.y -= 0.35
+    wood.push(branch([start, middle, center], 0.1, 0.02))
+  })
+
+  return { anchors: new Float32Array(data), wood: mergeGeometries(wood) }
+}
+
+const woodMaterial = new THREE.MeshLambertMaterial({ color: '#5c4630', emissive: '#1c1409' })
+
+export default function Tree({ detail, onStorySelect }: { detail: 'high' | 'low'; onStorySelect?: (id: string) => void }) {
+  const tree = useMemo(() => makeTree(detail === 'high' ? 54 : 36), [detail])
+  const spots = useMemo(() => findSpots(tree.anchors), [tree])
+  const sideGeo = useMemo(makeSideLights, [])
+
+  const lightMat = useMemo(() => new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
@@ -193,18 +241,10 @@ export default function Tree({ detail, activeId, onStorySelect }: { detail: 'hig
 
   return (
     <group>
-      <mesh geometry={tree.bark} material={barkMat} frustumCulled={false} />
-      <Foliage anchors={tree.leaves} count={detail === 'high' ? 1700 : 850} />
-      <points geometry={tipsGeo} material={tipsMat} frustumCulled={false} />
-      <RootGrid detail={detail} />
-      <BranchMarkers activeId={activeId} onSelect={onStorySelect} />
-      <Meadow detail={detail} />
+      <mesh geometry={tree.wood} material={woodMaterial} />
+      <Foliage anchors={tree.anchors} count={detail === 'high' ? 4600 : 2500} spots={spots} />
+      <points geometry={sideGeo} material={lightMat} frustumCulled={false} />
+      <StoryLeaves spots={spots} onSelect={onStorySelect} />
     </group>
   )
 }
-
-const NOISE_GLSL = /* glsl */ `
-float bhash(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
-float bnoise(vec3 x){ vec3 i=floor(x); vec3 f=fract(x); f=f*f*(3.0-2.0*f); return mix(mix(mix(bhash(i),bhash(i+vec3(1,0,0)),f.x),mix(bhash(i+vec3(0,1,0)),bhash(i+vec3(1,1,0)),f.x),f.y),mix(mix(bhash(i+vec3(0,0,1)),bhash(i+vec3(1,0,1)),f.x),mix(bhash(i+vec3(0,1,1)),bhash(i+vec3(1,1,1)),f.x),f.y),f.z); }
-float bfbm(vec3 p){ float v=0.0; float a=0.5; for(int i=0;i<3;i++){v+=a*bnoise(p);p*=2.03;a*=0.5;}return v;}
-`

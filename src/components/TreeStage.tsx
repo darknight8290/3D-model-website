@@ -1,24 +1,37 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
-import type { BloomEffect } from 'postprocessing'
-import Butterflies from '../three/Butterflies'
-import Loader from './Loader'
+import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing'
+import { type BloomEffect } from 'postprocessing'
 import Tree from '../three/Tree'
 import Fireflies from '../three/Fireflies'
 import Ground from '../three/Ground'
+import Scenery from '../three/Scenery'
 import SceneDriver from '../three/SceneDriver'
 
-export default function TreeStage({ activeId }: { activeId: string }) {
+const chapters = [
+  { id: 'about', number: '01', title: 'The roots', kicker: 'Origin', description: 'Every story begins somewhere. Meet the person, the ideas and the curiosity behind the work.', color: '#e7b968' },
+  { id: 'services', number: '02', title: 'The craft', kicker: 'Skills & services', description: 'A closer look at the tools, disciplines and details that turn an idea into an experience.', color: '#9dc8b1' },
+  { id: 'work', number: '03', title: 'What grows', kicker: 'Selected work', description: 'A collection of experiments, collaborations and digital things brought to life.', color: '#d9a6c7' },
+  { id: 'process', number: '04', title: 'The journey', kicker: 'Process', description: 'From the first sketch to the final interaction: a little insight into how the work takes shape.', color: '#a9bce5' },
+  { id: 'contact', number: '05', title: 'Your turn', kicker: 'Connect', description: 'Have an idea worth growing? Let’s make something meaningful together.', color: '#e6d9a2' },
+]
+
+export default function TreeStage() {
   const [ready, setReady] = useState(false)
+  const [activeId, setActiveId] = useState('about')
+  const [showStoryCard, setShowStoryCard] = useState(false)
   const bloomRef = useRef<BloomEffect | null>(null)
   const { mobile, reduceMotion } = useMemo(() => ({
     mobile: window.innerWidth < 768,
     reduceMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   }), [])
-  const [dpr, setDpr] = useState(() => Math.min(window.devicePixelRatio || 1, mobile ? 1.1 : 1.4))
-  const onSlow = useCallback(() => setDpr((d) => Math.max(0.65, +(d - 0.15).toFixed(2))), [])
+  const [dpr, setDpr] = useState(() => Math.min(window.devicePixelRatio || 1, 1))
+  const onSlow = useCallback(() => setDpr((d) => Math.max(0.8, +(d - 0.1).toFixed(2))), [])
+  const active = chapters.find((chapter) => chapter.id === activeId) ?? chapters[0]
 
-  const goTo = useCallback((id: string) => {
+  const next = chapters[chapters.indexOf(active) + 1]?.id ?? 'top'
+
+  const goToStory = useCallback((id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
   }, [reduceMotion])
 
@@ -27,32 +40,58 @@ export default function TreeStage({ activeId }: { activeId: string }) {
     document.documentElement.dataset.sceneReady = 'true'
   }, [ready])
 
+  useEffect(() => {
+    const sections = ['top', ...chapters.map((chapter) => chapter.id)].map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[]
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => { if (entry.isIntersecting) { setActiveId(entry.target.id); setShowStoryCard(entry.target.id !== 'top') } })
+    }, { rootMargin: '-38% 0px -42% 0px', threshold: 0 })
+    sections.forEach((section) => observer.observe(section))
+    return () => observer.disconnect()
+  }, [])
+
   return (
     <>
       <div className="fixed inset-0 z-0">
         <Canvas
           dpr={dpr}
           camera={{ fov: 38, near: 0.1, far: 200, position: [0, 4.2, 17] }}
-          gl={{ antialias: true, powerPreference: 'high-performance' }}
-          onCreated={() => window.setTimeout(() => setReady(true), 400)}
+          gl={{ antialias: false, powerPreference: 'high-performance' }}
+          onCreated={() => window.setTimeout(() => setReady(true), 700)}
         >
-          <color attach="background" args={['#f5f4ec']} />
-          <fogExp2 attach="fog" args={['#f5f4ec', 0.012]} />
-          <hemisphereLight args={['#fffdf2', '#8a9a62', 1.15]} />
-          <directionalLight position={[-6, 16, 9]} intensity={2.4} color="#fff1cf" />
-          <Tree detail={mobile ? 'low' : 'high'} activeId={activeId} onStorySelect={goTo} />
-          <Butterflies count={mobile ? 4 : 8} />
+          <color attach="background" args={['#090b0b']} />
+          <fogExp2 attach="fog" args={['#090b0b', 0.014]} />
+          <ambientLight intensity={0.3} color="#a4a9a0" />
+          <directionalLight position={[-6, 14, 8]} intensity={1.15} color="#d3c4a2" />
+          <pointLight position={[0, 14, 7]} intensity={55} distance={45} decay={1.4} color="#d9b26f" />
+          <pointLight position={[0, 0.8, 5]} intensity={12} distance={16} decay={1.6} color="#d9b26f" />
+          <Tree detail={mobile ? 'low' : 'high'} onStorySelect={goToStory} />
           <Fireflies count={mobile ? 100 : 230} />
           <Ground />
+          <Scenery />
           <SceneDriver bloomRef={bloomRef} reduceMotion={reduceMotion} onSlow={onSlow} />
+          <EffectComposer multisampling={2}>
+            <Bloom ref={bloomRef} mipmapBlur luminanceThreshold={0.28} luminanceSmoothing={0.42} intensity={1.05} radius={0.72} />
+            <Vignette eskil={false} offset={0.25} darkness={0.78} />
+          </EffectComposer>
         </Canvas>
       </div>
 
-      <div className="sun-haze pointer-events-none fixed inset-0 z-[1]" />
+      <div className="pointer-events-none fixed inset-0 z-[1]" style={{ background: 'linear-gradient(90deg, rgba(9,11,11,0.28), transparent 55%, rgba(9,11,11,0.42)), linear-gradient(to bottom, rgba(9,11,11,0.25), transparent 38%, rgba(9,11,11,0.52))' }} />
 
-      {activeId !== 'top' && <div key={activeId} className="story-drop-leaf" aria-hidden="true" />}
+      <div key={activeId} className="story-drop-leaf" aria-hidden="true" />
+      <button
+        key={`next-${activeId}`}
+        type="button"
+        onClick={() => goToStory(next)}
+        className={`next-cue detail-in ${ready && showStoryCard ? '' : 'hidden'}`}
+      >
+        <span style={{ background: active.color }} />
+        {next === 'top' ? 'Back to top' : `Next: ${chapters.find((c) => c.id === next)?.title}`}
+      </button>
 
-      <Loader ready={ready} />
+      <div className={`fixed inset-0 z-[60] flex items-center justify-center bg-ink text-xs uppercase tracking-[0.4em] text-mute transition-opacity duration-1000 ${ready ? 'pointer-events-none opacity-0' : 'opacity-100'}`}>
+        Growing the story…
+      </div>
     </>
   )
 }

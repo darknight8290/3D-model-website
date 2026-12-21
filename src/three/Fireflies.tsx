@@ -18,6 +18,7 @@ export default function Fireflies({ count }: { count: number }) {
       new THREE.ShaderMaterial({
         transparent: true,
         depthWrite: false,
+        blending: THREE.AdditiveBlending,
         uniforms: { uTime: U.uTime, uGlow: U.uGlow, uPixel: U.uPixel, uColor: U.uGold },
         vertexShader: /* glsl */ `
           uniform float uTime;
@@ -46,7 +47,7 @@ export default function Fireflies({ count }: { count: number }) {
             float d = length(gl_PointCoord - 0.5);
             float a = 1.0 - smoothstep(0.0, 0.5, d);
             a *= a;
-            gl_FragColor = vec4(uColor, a * vA * 0.85);
+            gl_FragColor = vec4(uColor * 1.5, a * vA * uGlow);
           }`,
       }),
     [],
