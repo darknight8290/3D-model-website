@@ -1,0 +1,152 @@
+@import "tailwindcss";
+@import "lenis/dist/lenis.css";
+
+@theme {
+  --color-ink: #f5f4ec;   /* page background: warm white */
+  --color-paper: #25321f; /* text: deep leaf-shadow green */
+  --color-gold: #5f7d34;  /* accent: moss green */
+  --color-mute: #6f7660;
+  --font-display: "Cormorant Garamond", serif;
+  --font-sans: "Inter", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+html { background: var(--color-ink); }
+
+body {
+  margin: 0;
+  color: var(--color-paper);
+  font-family: var(--font-sans);
+  font-weight: 300;
+  -webkit-font-smoothing: antialiased;
+}
+main { text-shadow: 0 0 18px rgba(245,244,236,.95), 0 0 4px rgba(245,244,236,.8); }
+@keyframes detail-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+.detail-in { animation: detail-in 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .detail-in { animation: none; }
+}
+
+/* A story leaf drifts down as each chapter becomes active. */
+.story-drop-leaf {
+  position: fixed;
+  z-index: 24;
+  top: -2.5rem;
+  left: 50%;
+  width: 1.15rem;
+  height: 1.75rem;
+  border-radius: 100% 0 100% 0;
+  background: linear-gradient(135deg, #8fbd6c 0%, #4f8f52 55%, #2f6b3a 100%);
+  box-shadow: none;
+  transform-origin: 50% 85%;
+  animation: story-leaf-fall 1.65s cubic-bezier(.22,.62,.3,1) both;
+  pointer-events: none;
+}
+.story-drop-leaf::after {
+  content: "";
+  position: absolute;
+  left: 50%; top: 12%; width: 1px; height: 76%;
+  background: rgba(247, 239, 196, .72);
+  transform: rotate(-18deg);
+}
+@keyframes story-leaf-fall {
+  0% { opacity: 0; transform: translate3d(-2rem, -1rem, 0) rotate(-35deg) scale(.55); }
+  12% { opacity: 1; }
+  48% { transform: translate3d(1.5rem, 48vh, 0) rotate(145deg) scale(1); }
+  76% { transform: translate3d(-1rem, 76vh, 0) rotate(255deg) scale(.9); }
+  100% { opacity: 0; transform: translate3d(2rem, 108vh, 0) rotate(390deg) scale(.72); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-drop-leaf { animation: none; display: none; }
+}
+
+
+/* Chapter containers: plain type with a soft dark haze so the tree stays the hero. */
+.section-shell {
+  position: relative;
+  isolation: isolate;
+  text-shadow: 0 0 16px rgba(245, 244, 236, .95);
+}
+.lux-panel { position: relative; width: 100%; max-width: 30rem; padding: 0; }
+.lux-panel::before {
+  content: "";
+  position: absolute;
+  inset: -5rem -6rem -5rem -8rem;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 40% 50%, rgba(245, 244, 236, .86), rgba(245, 244, 236, .5) 55%, transparent 74%);
+}
+.lux-panel > * { position: relative; z-index: 1; }
+.lux-panel--contact {
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  min-height: 76vh; max-width: 100rem;
+}
+.lux-panel--contact::before {
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 45%, rgba(245, 244, 236, .8), rgba(245, 244, 236, .35) 50%, transparent 72%);
+}
+.lux-panel h2 { font-size: clamp(2.2rem, 3.8vw, 3.2rem); line-height: 1.1; }
+.lux-panel--contact h2 { font-size: clamp(3rem, 7vw, 6rem); }
+@media (max-width: 767px) {
+  .lux-panel { max-width: 100%; }
+  .lux-panel--contact { min-height: 78vh; }
+}
+
+/* HUD overlay: fades in once the scene is ready. */
+.hud { opacity: 0; transition: opacity 1.2s ease; }
+html[data-scene-ready='true'] .hud { opacity: 1; }
+.hud-corner { position: absolute; width: 18px; height: 18px; border-color: rgba(95, 125, 52, .5); }
+.hud-dot { display: inline-block; width: 6px; height: 6px; border-radius: 999px; animation: hud-blink 1.6s ease-in-out infinite; }
+@keyframes hud-blink { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+.hud-sweep {
+  position: absolute; left: 0; right: 0; top: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(95, 125, 52, .5), transparent);
+  opacity: 0;
+  animation: hud-sweep 1.5s cubic-bezier(.4, 0, .2, 1) both;
+}
+@keyframes hud-sweep {
+  0% { opacity: 0; transform: translateY(0); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(100vh); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hud-sweep, .hud-dot { animation: none; }
+}
+
+/* soft sunlight from the top right, over the 3D scene */
+.sun-haze { background: radial-gradient(ellipse 60% 45% at 85% -5%, rgba(255, 238, 190, .75), transparent 70%), linear-gradient(to bottom, rgba(245,244,236,.35), transparent 30%); }
+
+/* clickable chapter tag that hangs under each branch */
+.branch-tag {
+  display: flex; align-items: center; gap: .5rem; white-space: nowrap; cursor: pointer;
+  padding: .3rem .7rem; border-radius: 999px;
+  font: 400 11px/1 var(--font-mono); letter-spacing: .12em; color: var(--color-paper);
+  background: rgba(245, 244, 236, .88); border: 1px solid color-mix(in srgb, var(--tag) 55%, transparent);
+  text-shadow: none; transition: background .4s, color .4s, transform .4s;
+}
+.branch-tag span { color: var(--tag); }
+.branch-tag.is-active, .branch-tag:hover, .branch-tag:focus-visible { background: var(--tag); color: #f5f4ec; transform: scale(1.08); outline: none; }
+.branch-tag.is-active span, .branch-tag:hover span, .branch-tag:focus-visible span { color: #f5f4ec; }
+
+/* intro: the banyan draws itself */
+.loader { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2rem; background: var(--color-ink); transition: opacity 1s ease, transform 1s ease; }
+.loader.is-done { opacity: 0; transform: scale(1.06); pointer-events: none; }
+.loader-tree { width: min(78vw, 26rem); overflow: visible; }
+.lt { fill: none; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.lt-ground { stroke: #8a9a62; stroke-width: 2; animation: lt-draw .9s ease-out .1s forwards; }
+.lt-trunk { stroke: #5a4636; stroke-width: 9; animation: lt-draw 1s ease-out .5s forwards; }
+.lt-limb { stroke: #5a4636; stroke-width: 4.5; animation: lt-draw .9s ease-out 1.2s forwards; }
+.lt-root { stroke: #7a634c; stroke-width: 2; animation: lt-draw 1s ease-out 1.9s forwards; }
+.lt-leaf { fill: #5f8f48; opacity: 0; transform-box: fill-box; transform-origin: center; animation: lt-leaf .6s cubic-bezier(.3,1.5,.5,1) forwards; }
+.lt-leaf:nth-of-type(3n) { fill: #7bb162; } .lt-leaf:nth-of-type(3n+1) { fill: #3f7d45; }
+@keyframes lt-draw { to { stroke-dashoffset: 0; } }
+@keyframes lt-leaf { from { opacity: 0; scale: 0; } to { opacity: .95; scale: 1; } }
+.lt {  }
+.loader-text { font: 400 11px var(--font-mono); letter-spacing: .35em; color: var(--color-mute); text-transform: none; }
+.loader-bar { width: 8rem; height: 2px; background: rgba(95,125,52,.2); overflow: hidden; }
+.loader-bar i { display: block; height: 100%; background: var(--color-gold); transform-origin: left; animation: lt-bar 3.2s ease-in-out forwards; }
+@keyframes lt-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .lt, .lt-leaf, .loader-bar i { animation-duration: .01s; animation-delay: 0s !important; } }
