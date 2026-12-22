@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type MouseEvent } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useHoverSelect } from '../hooks/useHoverSelect'
@@ -40,6 +40,13 @@ export default function Services() {
   const root = useRef<HTMLElement>(null)
   const { active, bind } = useHoverSelect(0)
   const current = services[active]
+  const weeks = parseInt(current.time.split('–')[1])
+  const tilt = (e: MouseEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect()
+    const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5
+    e.currentTarget.style.transform = `perspective(900px) rotateY(${x * 7}deg) rotateX(${-y * 7}deg)`
+  }
+  const untilt = (e: MouseEvent<HTMLDivElement>) => { e.currentTarget.style.transform = '' }
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -56,7 +63,7 @@ export default function Services() {
   }, [])
 
   return (
-    <section id="services" ref={root} className="section-shell px-8 py-40 md:px-12">
+    <section id="services" ref={root} className="section-shell px-8 py-28 md:px-12">
       <div className="lux-panel lux-panel--services">
       <p className="mb-16 text-xs uppercase tracking-[0.4em] text-gold">Services</p>
 
@@ -86,21 +93,23 @@ export default function Services() {
         </div>
 
         <div className="service-panel self-start md:sticky md:top-32">
-          <div key={active} className="detail-in min-h-[18rem] border border-white/10 bg-ink/75 p-8">
-            <p className="text-xs uppercase tracking-[0.3em] text-gold">
-              {current.n} · {current.time}
-            </p>
-            <p className="mt-5 text-base leading-relaxed text-paper/85">{current.text}</p>
-            <ul className="mt-8 flex flex-wrap gap-2">
-              {current.items.map((it) => (
-                <li
-                  key={it}
-                  className="border border-gold/40 px-3 py-1.5 text-[10px] uppercase tracking-[0.25em] text-gold"
-                >
-                  {it}
-                </li>
-              ))}
-            </ul>
+          <div onMouseMove={tilt} onMouseLeave={untilt} style={{ transition: 'transform .25s ease-out' }}>
+            <div key={active} className="pop-card relative overflow-hidden border border-gold/25 bg-ink/80 p-8 md:p-10">
+              <span aria-hidden="true" className="pointer-events-none absolute -right-2 -top-6 font-display text-[9rem] font-light leading-none text-transparent" style={{ WebkitTextStroke: '1px rgba(226,194,132,.2)' }}>{current.n}</span>
+              <p className="relative text-xs uppercase tracking-[0.3em] text-gold">{current.time}</p>
+              <h4 className="relative mt-3 font-display text-3xl font-light">{current.title}</h4>
+              <p className="relative mt-5 text-base leading-relaxed text-paper/85">{current.text}</p>
+              <div className="relative mt-7 h-px w-full bg-white/10">
+                <span className="bar-fill absolute left-0 top-0 h-px bg-gold" style={{ width: `${(weeks / 10) * 100}%` }} />
+              </div>
+              <p className="relative mt-2 text-[10px] uppercase tracking-[0.3em] text-mute">Typical timeline</p>
+              <ul className="relative mt-6 flex flex-wrap gap-2">
+                {current.items.map((it, i) => (
+                  <li key={it} className="pop-chip border border-gold/40 px-3 py-1.5 text-[10px] uppercase tracking-[0.25em] text-gold" style={{ animationDelay: `${250 + i * 90}ms` }}>{it}</li>
+                ))}
+              </ul>
+              <a href="#contact" className="relative mt-8 inline-block border-b border-gold/60 pb-1 text-[10px] uppercase tracking-[0.3em] transition-colors hover:text-gold">Start this →</a>
+            </div>
           </div>
         </div>
       </div>

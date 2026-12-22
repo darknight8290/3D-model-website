@@ -3,6 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import type { BloomEffect } from 'postprocessing'
 import { U } from './uniforms'
+import { theme } from '../theme'
 import { leafSpots } from './StoryLeaves'
 
 const SECTIONS = ['top', 'about', 'services', 'work', 'process', 'contact']
@@ -27,7 +28,7 @@ export default function SceneDriver({ bloomRef, reduceMotion, onSlow }: {
       const points = SECTIONS.map((id, i) => {
         if (i === 0) return 0
         const el = document.getElementById(id)
-        const top = el ? el.getBoundingClientRect().top + window.scrollY : 0
+        const top = el ? (el.parentElement?.classList.contains('pin-spacer') ? el.parentElement : el).getBoundingClientRect().top + window.scrollY : 0
         return Math.max(top - vh * 0.38, 0)
       })
       points[points.length - 1] = Math.max(max, points[points.length - 2] + 1)
@@ -74,7 +75,7 @@ export default function SceneDriver({ bloomRef, reduceMotion, onSlow }: {
     // one view of the whole tree, then one for each leaf, always turning the same way
     let previous = 0
     const views = [
-            { angle: 0, r: 30 * fit, y: 6, lookR: 0, lookY: 6, side: 0 },
+      { angle: 0, r: 26 * fit, y: 5.5, lookR: 0, lookY: 5.8, side: 0 },
       ...leafSpots.map(({ center }, n) => {
         let angle = Math.atan2(center.x, center.z)
         while (angle < previous) angle += Math.PI * 2
@@ -98,8 +99,8 @@ export default function SceneDriver({ bloomRef, reduceMotion, onSlow }: {
     camera.position.set(Math.sin(angle) * r + sx, mix('y'), Math.cos(angle) * r + sz)
     camera.lookAt(Math.sin(angle) * lookR + sx, mix('lookY'), Math.cos(angle) * lookR + sz)
 
-    U.uGlow.value = 1.1
-    if (bloomRef.current) bloomRef.current.intensity = 1.1
+    U.uGlow.value = 1.1 - theme.day * 0.3
+    if (bloomRef.current) bloomRef.current.intensity = 1.1 - theme.day * 0.5
   })
 
   return null

@@ -137,7 +137,7 @@ function seeded(seed: number) {
 // Small twinkling lights around the tree so the sides don't look empty.
 function makeSideLights() {
   const rand = seeded(91)
-  const count = 650
+  const count = 350
   const positions = new Float32Array(count * 3)
   const sizes = new Float32Array(count)
   const phases = new Float32Array(count)
@@ -225,7 +225,7 @@ function makeTree(clumps: number) {
 const woodMaterial = new THREE.MeshLambertMaterial({ color: '#5c4630', emissive: '#1c1409' })
 
 export default function Tree({ detail, onStorySelect }: { detail: 'high' | 'low'; onStorySelect?: (id: string) => void }) {
-  const tree = useMemo(() => makeTree(detail === 'high' ? 54 : 36), [detail])
+  const tree = useMemo(() => makeTree(detail === 'high' ? 46 : 32), [detail])
   const spots = useMemo(() => findSpots(tree.anchors), [tree])
   const sideGeo = useMemo(makeSideLights, [])
 
@@ -242,7 +242,7 @@ export default function Tree({ detail, onStorySelect }: { detail: 'high' | 'low'
   return (
     <group>
       <mesh geometry={tree.wood} material={woodMaterial} />
-      <Foliage anchors={tree.anchors} count={detail === 'high' ? 4600 : 2500} spots={spots} />
+      <Foliage anchors={tree.anchors} count={detail === 'high' ? 3400 : 2000} spots={spots} />
       <points geometry={sideGeo} material={lightMat} frustumCulled={false} />
       <StoryLeaves spots={spots} onSelect={onStorySelect} />
     </group>

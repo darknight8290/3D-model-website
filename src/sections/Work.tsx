@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { useHoverSelect } from '../hooks/useHoverSelect'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -47,83 +46,43 @@ const projects = [
 
 export default function Work() {
   const root = useRef<HTMLElement>(null)
-  const { active, bind } = useHoverSelect(0)
-  const p = projects[active]
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      gsap.from('.work-item, .work-panel', {
-        opacity: 0,
-        x: -50,
-        duration: 1.1,
-        stagger: 0.14,
-        ease: 'power3.out',
-        scrollTrigger: { trigger: '.work-list', start: 'top 80%' },
-      })
+      gsap.from('.hang-wrap', { opacity: 0, y: -30, duration: 1, stagger: 0.12, ease: 'power3.out', scrollTrigger: { trigger: '.work-list', start: 'top 85%' } })
     }, root)
     return () => ctx.revert()
   }, [])
 
   return (
-    <section id="work" ref={root} className="section-shell px-8 py-40 md:pl-12 md:pr-[50%]">
-      <div className="lux-panel lux-panel--work ">
-      <p className="mb-16 text-xs uppercase tracking-[0.4em] text-gold">Selected Work</p>
-
-      <div className="work-list">
-        <div className="border-b border-white/10">
-          {projects.map((it, i) => (
-            <article
-              key={it.n}
-              {...bind(i)}
-              className={`work-item group grid cursor-pointer grid-cols-[3rem_1fr_auto] items-baseline gap-4 border-t border-white/10 py-7 transition-colors duration-500 ${
-                active === i ? 'is-active' : ''
-              }`}
-            >
-              <span className="text-xs tracking-[0.3em] text-mute">{it.n}</span>
-              <div>
-                <h3>
-                  <button
-                    type="button"
-                    className={`text-left font-display text-3xl font-light transition-all duration-500 md:text-4xl ${
-                      active === i ? 'translate-x-3 text-paper' : 'text-paper/75'
-                    }`}
-                  >
-                    {it.title}
-                  </button>
-                </h3>
-                <p className="mt-2 text-xs uppercase tracking-[0.25em] text-mute">{it.tag}</p>
+    <section id="work" ref={root} className="section-shell px-8 py-32 md:px-12">
+      <div className="lux-panel" style={{ maxWidth: 'none' }}>
+        <p className="mb-12 text-xs uppercase tracking-[0.4em] text-gold">Selected Work</p>
+        <div className="work-list relative grid gap-x-6 gap-y-10 md:grid-cols-2 2xl:grid-cols-4">
+          <span aria-hidden="true" className="absolute left-0 right-0 top-0 hidden h-[3px] rounded-full md:block" style={{ background: 'linear-gradient(90deg, transparent, #6b5230 3%, #8a6a3a 50%, #6b5230 97%, transparent)' }} />
+          {projects.map((p, i) => (
+            <div key={p.n} className="hang-wrap">
+              <div className="hang pt-14" style={{ ['--d' as string]: `${-i * 1.3}s` }}>
+                <span aria-hidden="true" className="absolute left-[18%] top-0 h-14 w-px bg-gold/50" />
+                <span aria-hidden="true" className="absolute right-[18%] top-0 h-14 w-px bg-gold/50" />
+                <span aria-hidden="true" className="absolute left-[18%] top-0 h-3 w-2 -translate-x-1/2 -rotate-12 rounded-bl-full rounded-tr-full bg-gold" />
+                <span aria-hidden="true" className="absolute right-[18%] top-0 h-3 w-2 translate-x-1/2 rotate-12 rounded-bl-full rounded-tr-full bg-gold" />
+                <article className="work-item border border-gold/30 bg-ink/15 p-6 transition-colors duration-500 hover:border-gold/60">
+                  <p className="flex justify-between text-xs tracking-[0.3em] text-mute"><span>{p.n}</span><span>{p.year}</span></p>
+                  <h3 className="mt-3 font-display text-3xl font-light">{p.title}</h3>
+                  <p className="mt-2 text-xs uppercase tracking-[0.25em] text-gold">{p.tag}</p>
+                  <dl className="mt-5 space-y-3 text-[13px] leading-relaxed text-paper/80">
+                    {([['The brief', p.brief], ['What we did', p.approach], ['The result', p.result]] as const).map(([k, v]) => (
+                      <div key={k}><dt className="text-[10px] uppercase tracking-[0.3em] text-mute">{k}</dt><dd className="mt-1">{v}</dd></div>
+                    ))}
+                  </dl>
+                  <a href="#contact" className="mt-5 inline-block border-b border-gold/60 pb-1 text-[10px] uppercase tracking-[0.3em] transition-colors hover:text-gold">Talk about a project →</a>
+                </article>
               </div>
-              <span className="text-xs tracking-[0.3em] text-mute">{it.year}</span>
-            </article>
+            </div>
           ))}
         </div>
-
-        <div className="work-panel mt-8">
-          <div key={active} className="detail-in min-h-[17rem] border border-white/10 bg-ink/75 p-8">
-            <dl className="space-y-5 text-sm leading-relaxed">
-              {(
-                [
-                  ['The brief', p.brief],
-                  ['What we did', p.approach],
-                  ['The result', p.result],
-                ] as const
-              ).map(([k, v]) => (
-                <div key={k}>
-                  <dt className="text-[10px] uppercase tracking-[0.3em] text-gold">{k}</dt>
-                  <dd className="mt-1 text-paper/85">{v}</dd>
-                </div>
-              ))}
-            </dl>
-            <a
-              href="#contact"
-              className="mt-7 inline-block border-b border-gold/60 pb-1 text-[10px] uppercase tracking-[0.3em] transition-colors duration-500 hover:text-gold"
-            >
-              Talk about a project like this →
-            </a>
-          </div>
-        </div>
       </div>
-          </div>
     </section>
   )
 }

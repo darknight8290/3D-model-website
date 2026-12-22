@@ -56,7 +56,7 @@ export default function TreeStage() {
           dpr={dpr}
           camera={{ fov: 38, near: 0.1, far: 200, position: [0, 4.2, 17] }}
           gl={{ antialias: false, powerPreference: 'high-performance' }}
-          onCreated={() => window.setTimeout(() => setReady(true), 700)}
+          onCreated={() => window.setTimeout(() => { setReady(true); window.dispatchEvent(new Event('scene-ready')) }, 700)}
         >
           <color attach="background" args={['#090b0b']} />
           <fogExp2 attach="fog" args={['#090b0b', 0.014]} />
@@ -86,7 +86,7 @@ export default function TreeStage() {
         className={`next-cue detail-in ${ready && showStoryCard ? '' : 'hidden'}`}
       >
         <span style={{ background: active.color }} />
-        {next === 'top' ? 'Back to top' : `Next: ${chapters.find((c) => c.id === next)?.title}`}
+        <span className="label">{next === 'top' ? 'Start again' : `Next: ${chapters.find((c) => c.id === next)?.title}`}</span>
       </button>
 
       <div className={`fixed inset-0 z-[60] flex items-center justify-center bg-ink text-xs uppercase tracking-[0.4em] text-mute transition-opacity duration-1000 ${ready ? 'pointer-events-none opacity-0' : 'opacity-100'}`}>

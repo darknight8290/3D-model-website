@@ -56,7 +56,7 @@ export default function About() {
   }, [])
 
   return (
-    <section id="about" ref={root} className="section-shell px-8 py-40 md:pl-12 md:pr-[50%]">
+    <section id="about" ref={root} className="section-shell px-8 py-28 md:pl-12 md:pr-[50%]">
       <div className="lux-panel lux-panel--about ">
       <p className="mb-12 text-xs uppercase tracking-[0.4em] text-gold">About</p>
 
