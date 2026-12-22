@@ -92,3 +92,7 @@ a:focus-visible, button:focus-visible { outline: 1px solid #e2c284; outline-offs
   .section-shell { padding-block: 6rem; padding-inline: 1.25rem; }
   .section-shell::before { background: rgba(5,8,6,.45); }
 }
+
+/* gold line that draws along the button on hover */
+.pill, .next-cue { background-image: linear-gradient(#e2c284, #e2c284); background-repeat: no-repeat; background-position: 50% 100%; background-size: 0 2px; transition: background-size .4s, border-color .3s, color .3s; }
+.pill:hover, .next-cue:hover { background-size: 60% 2px; }

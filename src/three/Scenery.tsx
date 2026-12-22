@@ -43,6 +43,9 @@ function hills(radius: number, height: number, seed: number) {
   return g
 }
 
+const NIGHT = new THREE.Color('#090b0b')
+const DAWN = new THREE.Color('#2b1a14')
+
 export default function Scenery() {
   const blades = window.innerWidth < 768 ? 1500 : 7000
   const falling = useRef<THREE.InstancedMesh>(null)
@@ -72,7 +75,13 @@ export default function Scenery() {
   const tmp = useMemo(() => ({ o: new THREE.Object3D(), v: new THREE.Vector3(), right: new THREE.Vector3(), up: new THREE.Vector3() }), [])
   const still = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches, [])
 
-  useFrame(({ clock, camera }) => {
+  useFrame(({ clock, camera, scene }) => {
+    // night turns slowly to dawn as you reach the bottom of the page
+    const progress = window.scrollY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
+    const warm = THREE.MathUtils.smoothstep(progress, 0.45, 1)
+    if (scene.background instanceof THREE.Color) scene.background.lerpColors(NIGHT, DAWN, warm)
+    scene.fog?.color.lerpColors(NIGHT, DAWN, warm)
+
     const t = still ? 0 : clock.elapsedTime
     const { o, v, right, up } = tmp
 

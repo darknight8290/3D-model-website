@@ -35,6 +35,14 @@ export default function About() {
           },
         },
       )
+      gsap.utils.toArray<HTMLElement>('[data-count]').forEach((el) => {
+        const counter = { n: 0 }
+        gsap.to(counter, {
+          n: Number(el.dataset.count), duration: 1.8, ease: 'power2.out',
+          onUpdate: () => { el.textContent = String(Math.round(counter.n)) },
+          scrollTrigger: { trigger: el, start: 'top 85%' },
+        })
+      })
       gsap.from('.about-stat', {
         opacity: 0,
         y: 30,
@@ -70,7 +78,7 @@ export default function About() {
             onMouseEnter={() => setPick(stats.indexOf(s))}
             className={`about-stat cursor-pointer text-left ${stats[pick] === s ? 'text-gold' : ''}`}
           >
-            <p className="font-display text-5xl font-light md:text-6xl">{s.value}</p>
+            <p className="font-display text-5xl font-light md:text-6xl"><span data-count={parseInt(s.value)}>{parseInt(s.value)}</span>{s.value.replace(/[0-9]/g, '')}</p>
             <p className="mt-2 text-xs uppercase tracking-[0.3em] text-mute">{s.label}</p>
           </button>
         ))}
