@@ -27,7 +27,7 @@ export default function Contact() {
     <section
       id="contact"
       ref={root}
-      className="section-shell flex min-h-screen flex-col items-center justify-between px-8 pb-10 pt-40 text-center md:px-12"
+      className="section-shell flex min-h-screen flex-col items-center justify-between px-8 pb-24 pt-40 text-center md:px-12"
     >
       <div className="lux-panel lux-panel--contact">
       <div className="flex flex-1 flex-col items-center justify-center">

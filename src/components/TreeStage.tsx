@@ -85,8 +85,11 @@ export default function TreeStage() {
         onClick={() => goToStory(next)}
         className={`next-cue detail-in ${ready && showStoryCard ? '' : 'hidden'}`}
       >
-        <span style={{ background: active.color }} />
-        <span className="label">{next === 'top' ? 'Start again' : `Next: ${chapters.find((c) => c.id === next)?.title}`}</span>
+        <span className="dot" style={{ background: active.color }} />
+        <span className="label">
+          {next === 'top' ? 'Start again' : <><span className="prefix">Next: </span>{chapters.find((c) => c.id === next)?.title}</>}
+        </span>
+        <span className="arrow" aria-hidden="true">{next === 'top' ? '↑' : '↓'}</span>
       </button>
 
       <div className={`fixed inset-0 z-[60] flex items-center justify-center bg-ink text-xs uppercase tracking-[0.4em] text-mute transition-opacity duration-1000 ${ready ? 'pointer-events-none opacity-0' : 'opacity-100'}`}>

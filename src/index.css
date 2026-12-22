@@ -78,7 +78,9 @@ main { text-shadow: 0 2px 20px rgba(0,0,0,0.8); }
 .pill:hover, .next-cue:hover { border-color: #e2c284; color: #e2c284; }
 .next-cue { position: fixed; z-index: 25; right: 1.5rem; bottom: 1.5rem; display: flex; align-items: center; gap: .7rem; background: rgba(9,11,11,.5); }
 .next-cue.hidden { display: none; }
-.next-cue span { width: 6px; height: 6px; border-radius: 99px; }
+.next-cue .dot { flex: none; width: 6px; height: 6px; border-radius: 99px; }
+.next-cue .label { white-space: nowrap; line-height: 1; }
+.next-cue .arrow { flex: none; font-size: 12px; line-height: 1; letter-spacing: 0; }
 .scroll-progress { position: fixed; top: 0; left: 0; z-index: 55; height: 2px; width: 100%; background: #e2c284; transform: scaleX(0); transform-origin: left; }
 .interlude { overflow: hidden; padding: 16vh 0; pointer-events: none; }
 .interlude p { white-space: nowrap; font-family: var(--font-display); font-weight: 300; font-size: clamp(2.5rem, 8vw, 8rem); line-height: 1.15; padding-inline: 6vw; text-shadow: 0 0 30px #000; }
@@ -132,8 +134,10 @@ html, body { overflow-x: clip; }
 /* round icon buttons in one dock, and a centred "next" button */
 .dock-btn { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border: 1px solid rgba(226,194,132,.45); border-radius: 999px; background: rgba(9,11,11,.55); color: #f4f1ea; font-size: 1rem; line-height: 1; cursor: pointer; transition: border-color .3s, color .3s, background .3s; }
 .dock-btn:hover { border-color: #e2c284; color: #e2c284; }
-.next-cue { left: 0; right: 0; bottom: 1.5rem; margin-inline: auto; width: max-content; }
+.next-cue { left: 0; right: 0; bottom: 1.5rem; margin-inline: auto; width: max-content; height: 2.5rem; padding-block: 0; background-color: rgba(9,11,11,.78); color: #f4f1ea; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); text-shadow: none; }
 @media (max-width: 767px) {
-  .next-cue { left: 1rem; right: auto; bottom: 1rem; margin-inline: 0; padding: .7rem .9rem; }
-  .next-cue .label { display: none; }
+  /* left of the screen, level with the round buttons on the right */
+  .next-cue { left: 1rem; right: auto; bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); margin-inline: 0; max-width: calc(100vw - 10.5rem); gap: .5rem; padding-inline: .85rem; letter-spacing: .12em; }
+  .next-cue .prefix { display: none; }
+  .next-cue .label { overflow: hidden; text-overflow: ellipsis; }
 }
