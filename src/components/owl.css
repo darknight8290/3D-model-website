@@ -1,0 +1,8 @@
+.owl { position: fixed; z-index: 20; left: 0; bottom: 1rem; width: 14rem; pointer-events: none; --look: 0; filter: drop-shadow(0 4px 14px rgba(0,0,0,.7)); }
+.owl .head { translate: calc(var(--look) * 3px) 0; rotate: calc(var(--look) * 10deg); transform-origin: 105px 36px; transition: translate .3s, rotate .3s; }
+.owl .eye { transform-box: fill-box; transform-origin: center; animation: owl-blink 5s infinite; }
+[data-time="day"] .owl .eye { animation: none; scale: 1 .12; }
+@keyframes owl-blink { 0%, 90%, 100% { scale: 1 1; } 94% { scale: 1 .1; } }
+/* on phones it sits just above the "next" button */
+@media (max-width: 767px) { .owl { width: 6.5rem; bottom: calc(3.75rem + env(safe-area-inset-bottom, 0px)); } }
+@media (prefers-reduced-motion: reduce) { .owl .eye { animation: none; } .owl .head { transition: none; } }

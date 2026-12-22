@@ -1,0 +1,46 @@
+.creatures { position: fixed; inset: 0; z-index: 20; pointer-events: none; overflow: hidden; --p: 0; --look: 0; }
+.creatures > *, .vine > * { position: absolute; }
+
+.fly { width: 22px; height: 18px; display: none; animation: roam 19s ease-in-out infinite alternate; }
+[data-time="day"] .fly { display: block; }
+.fly i { position: absolute; top: 0; left: 0; width: 11px; height: 16px; background: #f0a93c; border-radius: 80% 20% 60% 40%; transform-origin: right; animation: flap .22s ease-in-out infinite alternate; }
+.fly i + i { left: 11px; transform-origin: left; scale: -1 1; }
+.fly0 { left: 18%; top: 30%; } .fly1 { left: 70%; top: 22%; animation-delay: -7s; } .fly2 { left: 45%; top: 65%; animation-delay: -13s; }
+.still .fly0 { animation-play-state: paused; } .still .fly0 i { animation-duration: 1.6s; }
+@keyframes roam { 33% { translate: 14vw -9vh; } 66% { translate: -8vw 8vh; } 100% { translate: 10vw 12vh; } }
+@keyframes flap { to { transform: rotateY(70deg); } }
+
+.owl { top: 4.5rem; right: 0; width: 8rem; }
+.owl .head { translate: calc(var(--look) * 3px) 0; rotate: calc(var(--look) * 12deg); transform-origin: 60px 32px; }
+.eye { transform-box: fill-box; transform-origin: center; animation: blink 5s infinite; }
+[data-time="day"] .eye { animation: none; scale: 1 .12; }
+@keyframes blink { 0%, 90%, 100% { scale: 1 1; } 94% { scale: 1 .1; } }
+
+.nest { top: 4.8rem; left: .75rem; width: 4.5rem; }
+.chick { animation: peep 1.4s ease-in-out infinite alternate; } @keyframes peep { to { translate: 0 -5px; } }
+
+.vine { left: 0; top: 10rem; bottom: 9rem; width: 3px; background: #5a4228; }
+.squirrel { left: -6px; width: 2.6rem; bottom: calc(var(--p) * (100% - 3rem)); transition: bottom .5s ease-out; }
+.climbing .squirrel { animation: hop .3s ease-in-out infinite alternate; } @keyframes hop { to { translate: 0 -5px; } }
+
+.flowers { left: .5rem; bottom: 5rem; display: flex; gap: .3rem; }
+.flower { width: 2rem; }
+.petal { fill: #e9a9bd; transform-origin: 0 0; scale: .45; transition: scale 1.4s, fill 1.4s; fill: #8d6f86; }
+[data-time="day"] .petal { scale: 1; fill: #f4b6c8; }
+
+.star { top: 12%; left: 80%; width: 110px; height: 1px; background: linear-gradient(90deg, #fff, transparent); rotate: -25deg; opacity: 0; animation: shoot 17s 6s linear infinite; }
+[data-time="day"] .star { display: none; }
+@keyframes shoot { 0% { opacity: 1; translate: 0 0; } 6% { opacity: 0; translate: -38vw 18vw; } 100% { opacity: 0; } }
+
+.initial { top: 6rem; left: calc(50% - 2.5rem); width: 5rem; height: 3.5rem; opacity: 0; transition: opacity 1s; }
+.initial.formed { opacity: 1; }
+.initial b { position: absolute; width: 3px; height: 3px; border-radius: 9px; background: #ffe39a; box-shadow: 0 0 8px 2px #e2c284; left: var(--sx); top: var(--sy); transition: left 2s var(--d), top 2s var(--d); }
+.initial.formed b { left: var(--x); top: var(--y); }
+
+.messenger { left: 40%; top: 70%; width: 6rem; opacity: 0; animation: deliver 4s ease-in forwards; }
+.messenger .wing { transform-origin: 30px 30px; animation: beat .25s ease-in-out infinite alternate; }
+@keyframes beat { to { transform: scaleY(-.5); } }
+@keyframes deliver { 10%, 25% { opacity: 1; translate: 0 0; } 90% { opacity: 1; } 100% { translate: 70vw -90vh; opacity: 0; } }
+
+@media (max-width: 767px) { .owl { width: 5rem; } .nest { width: 3rem; } .squirrel { width: 1.7rem; left: -3px; } .flower { width: 1.3rem; } .initial { top: 4.5rem; scale: .7; } }
+@media (prefers-reduced-motion: reduce) { .creatures *:not(.messenger) { animation: none !important; transition: none !important; } .star, .messenger { display: none; } }
