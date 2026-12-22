@@ -85,6 +85,7 @@ export default function Scenery() {
       o.position.set(Math.sin(a) * r, 0.15, Math.cos(a) * r)
       o.rotation.set((rand(i, 2) - 0.5) * 0.6, 0, (rand(i, 3) - 0.5) * 0.6)
       o.scale.setScalar(0.5 + rand(i, 4))
+      if (o.position.z > 0 && o.position.z < 12.5 && Math.abs(o.position.x - Math.sin(o.position.z * 0.55) * 1.1) < 0.8) o.scale.setScalar(0)
       o.updateMatrix()
       mesh.setMatrixAt(i, o.matrix)
     }

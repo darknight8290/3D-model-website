@@ -6,6 +6,7 @@ import Tree from '../three/Tree'
 import Fireflies from '../three/Fireflies'
 import Ground from '../three/Ground'
 import Scenery from '../three/Scenery'
+import Weather from '../three/Weather'
 import SceneDriver from '../three/SceneDriver'
 
 const chapters = [
@@ -68,6 +69,7 @@ export default function TreeStage() {
           <Fireflies count={mobile ? 100 : 230} />
           <Ground />
           <Scenery />
+          <Weather mobile={mobile} />
           <SceneDriver bloomRef={bloomRef} reduceMotion={reduceMotion} onSlow={onSlow} />
           <EffectComposer multisampling={2}>
             <Bloom ref={bloomRef} mipmapBlur luminanceThreshold={0.28} luminanceSmoothing={0.42} intensity={1.05} radius={0.72} />

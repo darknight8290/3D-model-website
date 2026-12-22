@@ -1,7 +1,7 @@
 // Day or night. `day` eases from 0 (night) to 1 (day) so the scene can animate between them.
 const saved = (() => { try { return localStorage.getItem('time') === 'day' } catch { return false } })()
 
-export const theme = { day: saved ? 1 : 0, target: saved ? 1 : 0 }
+export const theme = { day: saved ? 1 : 0, target: saved ? 1 : 0, rain: false }
 document.documentElement.dataset.time = saved ? 'day' : 'night'
 
 export function setDay(on: boolean) {

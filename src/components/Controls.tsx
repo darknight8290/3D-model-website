@@ -49,6 +49,8 @@ export default function Controls() {
   const [sound, setSound] = useState(false)
   const [day, setDayState] = useState(theme.target === 1)
   const toggleTime = () => { setDay(!day); setDayState(!day) }
+  const [rain, setRain] = useState(false)
+  const toggleRain = () => { theme.rain = !rain; setRain(!rain) }
   const fade = useRef<HTMLDivElement>(null)
   const audio = useRef<Audio | null>(null)
 
@@ -92,8 +94,9 @@ export default function Controls() {
     <>
       <div ref={fade} aria-hidden="true" className="pointer-events-none fixed inset-0 z-[90] bg-ink opacity-0 transition-opacity duration-300" />
       <div className="fixed bottom-4 right-4 z-40 flex items-center gap-2 md:bottom-6 md:right-6">
-        <a href="#top" aria-label="Back to top" title="Back to top" className={`dock-btn transition-all duration-500 ${showTop ? 'opacity-100' : 'pointer-events-none translate-y-2 opacity-0'}`}>↑</a>
+        <a href="#top" aria-label="Back to top" title="Back to top" className={`dock-btn max-md:!hidden transition-all duration-500 ${showTop ? 'opacity-100' : 'pointer-events-none translate-y-2 opacity-0'}`}>↑</a>
         <button type="button" aria-label={sound ? 'Turn sound off' : 'Turn sound on'} title={sound ? 'Sound on' : 'Sound off'} aria-pressed={sound} onClick={toggle} className={`dock-btn ${sound ? '' : 'opacity-60'}`}>{sound ? '♫' : '♪'}</button>
+        <button type="button" aria-label={rain ? 'Stop the rain' : 'Start monsoon rain'} title="Monsoon" aria-pressed={rain} onClick={toggleRain} className={`dock-btn ${rain ? '' : 'opacity-60'}`}>☂</button>
         <button type="button" aria-label={day ? 'Switch to night' : 'Switch to day'} title={day ? 'Day' : 'Night'} aria-pressed={day} onClick={toggleTime} className="dock-btn">{day ? '☀' : '☾'}</button>
       </div>
     </>
