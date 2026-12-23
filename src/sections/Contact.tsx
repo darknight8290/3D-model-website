@@ -27,7 +27,7 @@ export default function Contact() {
     <section
       id="contact"
       ref={root}
-      className="section-shell flex min-h-screen flex-col items-center justify-between px-8 pb-24 pt-40 text-center md:px-12"
+      className="section-shell flex min-h-screen flex-col items-center justify-between px-8 pb-10 pt-32 text-center md:px-12"
     >
       <div className="lux-panel lux-panel--contact">
       <div className="flex flex-1 flex-col items-center justify-center">
@@ -40,14 +40,7 @@ export default function Contact() {
         <ContactForm />
       </div>
 
-      <footer className="flex w-full flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-[10px] uppercase tracking-[0.3em] text-mute md:flex-row">
-        <span>© 2026 MarkexaIndia</span>
-        <span className="flex gap-6">
-          {['Instagram', 'LinkedIn', 'Behance'].map((n) => (
-            <a key={n} href={`https://www.${n.toLowerCase()}.com`} target="_blank" rel="noreferrer" className="hover:text-gold">{n}</a>
-          ))}
-        </span>
-      </footer>
+
           </div>
     </section>
   )

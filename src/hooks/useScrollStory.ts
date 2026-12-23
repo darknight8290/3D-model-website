@@ -36,7 +36,7 @@ export function useScrollStory() {
         }
         gsap.from(h.querySelectorAll('.word'), { yPercent: 115, duration: 1.1, stagger: 0.08, ease: 'power4.out', scrollTrigger: { trigger: h, start: 'top 88%' } })
       })
-      gsap.utils.toArray<HTMLElement>('.interlude p').forEach((line, i) => {
+      gsap.utils.toArray<HTMLElement>('.interlude-unused').forEach((line, i) => {
         gsap.fromTo(line, { xPercent: i % 2 ? 70 : -70, opacity: 0 }, {
           xPercent: 0, opacity: 1, ease: 'power2.out',
           scrollTrigger: { trigger: line.parentElement, start: 'top 90%', end: 'top 35%', scrub: 0.8 },

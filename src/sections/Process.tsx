@@ -79,7 +79,7 @@ export default function Process() {
   }, [])
 
   return (
-    <section id="process" ref={root} className="section-shell py-28 pl-8 pr-8 md:pl-[50%] md:pr-28">
+    <section id="process" ref={root} className="section-shell px-8 py-28 md:pl-12 md:pr-[50%]">
       <div className="lux-panel lux-panel--process ">
       <p className="mb-16 text-xs uppercase tracking-[0.4em] text-gold">Process</p>
 

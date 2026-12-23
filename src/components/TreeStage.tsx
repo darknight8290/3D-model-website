@@ -28,6 +28,12 @@ export default function TreeStage() {
   }), [])
   const [dpr, setDpr] = useState(() => Math.min(window.devicePixelRatio || 1, 1))
   const onSlow = useCallback(() => setDpr((d) => Math.max(0.8, +(d - 0.1).toFixed(2))), [])
+  const [paused, setPaused] = useState(() => location.hash.startsWith('#/services/'))
+  useEffect(() => {
+    const onPage = (e: Event) => setPaused((e as CustomEvent<boolean>).detail)
+    addEventListener('page-open', onPage)
+    return () => removeEventListener('page-open', onPage)
+  }, [])
   const active = chapters.find((chapter) => chapter.id === activeId) ?? chapters[0]
 
   const next = chapters[chapters.indexOf(active) + 1]?.id ?? 'top'
@@ -55,6 +61,7 @@ export default function TreeStage() {
       <div className="fixed inset-0 z-0">
         <Canvas
           dpr={dpr}
+          frameloop={paused ? 'never' : 'always'}
           camera={{ fov: 38, near: 0.1, far: 200, position: [0, 4.2, 17] }}
           gl={{ antialias: false, powerPreference: 'high-performance' }}
           onCreated={() => window.setTimeout(() => { setReady(true); window.dispatchEvent(new Event('scene-ready')) }, 700)}
@@ -71,7 +78,7 @@ export default function TreeStage() {
           <Scenery />
           <Weather mobile={mobile} />
           <SceneDriver bloomRef={bloomRef} reduceMotion={reduceMotion} onSlow={onSlow} />
-          <EffectComposer multisampling={2}>
+          <EffectComposer multisampling={0}>
             <Bloom ref={bloomRef} mipmapBlur luminanceThreshold={0.28} luminanceSmoothing={0.42} intensity={1.05} radius={0.72} />
             <Vignette eskil={false} offset={0.25} darkness={0.78} />
           </EffectComposer>

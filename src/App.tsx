@@ -2,6 +2,9 @@ import { useScrollStory } from './hooks/useScrollStory'
 import Interlude from './components/Interlude'
 import { useLenis } from './hooks/useLenis'
 import { WhatsAppButton } from './components/ContactForm'
+import Footer from './components/Footer'
+import ServicePage from './sections/ServicePage'
+import { useEffect, useState } from 'react'
 import Loader from './components/Loader'
 import Controls from './components/Controls'
 import FAQ from './sections/FAQ'
@@ -24,9 +27,20 @@ const TreeStage = lazy(() => import('./components/TreeStage'))
 export default function App() {
   useLenis()
   useScrollStory()
+  const [hash, setHash] = useState(window.location.hash)
+  useEffect(() => {
+    const onHash = () => setHash(window.location.hash)
+    window.addEventListener('hashchange', onHash)
+    // section links change the address without a hashchange event, so close the page on click too
+    const onClick = (e: MouseEvent) => { const a = (e.target as HTMLElement).closest('a[href^="#"]'); if (a && !a.getAttribute('href')!.startsWith('#/')) setHash('') }
+    document.addEventListener('click', onClick)
+    return () => { window.removeEventListener('hashchange', onHash); document.removeEventListener('click', onClick) }
+  }, [])
+  const service = hash.startsWith('#/services/') ? hash.slice(11) : ''
   return (
     <>
       <Loader />
+      {service && <ServicePage id={service} />}
       <Controls />
       <div className="scroll-progress" aria-hidden="true" />
       <ErrorBoundary>
@@ -49,6 +63,7 @@ export default function App() {
         <Team />
         <FAQ />
         <Contact />
+        <Footer />
       </main>
     </>
   )

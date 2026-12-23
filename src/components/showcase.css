@@ -1,0 +1,34 @@
+.portal { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; pointer-events: none; overflow: hidden; animation: fade 1.5s forwards; }
+.portal > * { grid-area: 1 / 1; }
+.portal i { width: 30vmin; height: 30vmin; border-radius: 50%; border: 2px solid var(--c); box-shadow: 0 0 40px var(--c), inset 0 0 60px var(--c); animation: warp 1.4s cubic-bezier(.5,0,.8,.6) forwards; }
+.portal i + i { animation-delay: .18s; }
+.portal span { font: 300 clamp(1.8rem, 5vw, 3.5rem) "Cormorant Garamond", serif; color: #fff; text-shadow: 0 0 24px var(--c), 0 2px 8px #000; }
+.arches { display: flex; gap: 8vmin; margin-bottom: 38vmin; }
+.arches img { width: 22vmin; height: 30vmin; object-fit: cover; object-position: top; border: 2px solid var(--c); border-radius: 99px 99px 8px 8px; box-shadow: 0 0 30px var(--c); }
+@keyframes warp { to { scale: 7; opacity: 0; } }
+@keyframes fade { 0%, 100% { opacity: 0; } 15%, 70% { opacity: 1; } }
+.show { position: fixed; inset: 0; z-index: 80; background: rgba(6,8,8,.72); color: #f4f1ea; display: grid; place-items: center; overflow: hidden; }
+.show-close { position: absolute; top: 1rem; right: 1rem; z-index: 3; padding: .5rem 1rem; border: 1px solid #c9a45c; border-radius: 99px; }
+.orbit { --depth: min(34vw, 17rem); perspective: 1100px; width: min(44vw, 15rem); height: 20rem; }
+.ring { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; animation: spin 24s linear infinite; }
+.paused .ring, .ring:hover { animation-play-state: paused; }
+@keyframes spin { to { transform: rotateY(360deg); } }
+.panel { backface-visibility: hidden; -webkit-backface-visibility: hidden; position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; text-align: left; gap: .25rem; padding: 1rem; border: 1px solid rgba(226,194,132,.6); border-radius: 12px; font: 400 1.5rem "Cormorant Garamond", serif; box-shadow: 0 0 30px rgba(226,194,132,.2); }
+.panel b { font-size: 4rem; font-weight: 300; margin-bottom: auto; opacity: .6; }
+.panel small, .detail small { font: 11px sans-serif; letter-spacing: .15em; text-transform: uppercase; color: #e2c284; }
+.p0 { background: linear-gradient(150deg, #5a4520, #15130d); } .p1 { background: linear-gradient(150deg, #24483a, #0d1411); }
+.p2 { background: linear-gradient(150deg, #2c3d5e, #0d1017); } .p3 { background: linear-gradient(150deg, #5a302a, #170e0d); }
+.detail { position: absolute; z-index: 2; width: min(92vw, 28rem); max-height: 80svh; overflow-y: auto; padding: 1.5rem; background: #12140f; border: 1px solid #c9a45c; border-radius: 16px; animation: rise .5s ease-out; }
+.detail h3 { font: 300 2.2rem "Cormorant Garamond", serif; } .detail p { margin-top: .8rem; line-height: 1.6; opacity: .85; }
+@keyframes rise { from { scale: .6; opacity: 0; } }
+.net { position: relative; width: min(94vw, 56rem); height: 78svh; }
+.net svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.net path { fill: none; stroke: #c9a45c; stroke-width: 1; vector-effect: non-scaling-stroke; opacity: .4; stroke-dasharray: 6 6; animation: flow 1s linear infinite; }
+.net path.on { opacity: 1; stroke-width: 2.5; }
+@keyframes flow { to { stroke-dashoffset: -12; } }
+.node { position: absolute; translate: -50% -50%; width: max-content; max-width: 7.5rem; padding: .4rem .7rem; border-radius: 99px; border: 1px solid #c9a45c; background: #15170f; font-size: 12px; box-shadow: 0 0 14px rgba(226,194,132,.4); }
+.node.Project { border-color: #8fb2e6; } .node.Founder { border-color: #e09a8a; }
+.node[aria-pressed="true"] { background: #c9a45c; color: #111; }
+.core { position: absolute; left: 50%; top: 50%; translate: -50% -50%; text-align: center; font: 300 1.5rem "Cormorant Garamond", serif; max-width: 10rem; }
+.open-show { margin-top: 1.5rem; padding: .7rem 1.4rem; border: 1px solid #c9a45c; border-radius: 99px; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; }
+@media (prefers-reduced-motion: reduce) { .portal { display: none; } .ring, .net path, .detail { animation: none; } .ring { transform: rotateY(-25deg); } }

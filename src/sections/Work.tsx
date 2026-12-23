@@ -1,11 +1,5 @@
-import { useEffect, useRef } from 'react'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-
-gsap.registerPlugin(ScrollTrigger)
-
 // Placeholder stories: replace with real projects.
-const projects = [
+export const projects = [
   {
     n: '01',
     title: 'Project One',
@@ -44,44 +38,24 @@ const projects = [
   },
 ]
 
+// Project cards held like a hand of cards: point at one to pull it out.
 export default function Work() {
-  const root = useRef<HTMLElement>(null)
-
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.from('.hang-wrap', { opacity: 0, y: -30, duration: 1, stagger: 0.12, ease: 'power3.out', scrollTrigger: { trigger: '.work-list', start: 'top 85%' } })
-    }, root)
-    return () => ctx.revert()
-  }, [])
-
   return (
-    <section id="work" ref={root} className="section-shell px-8 py-32 md:px-12">
-      <div className="lux-panel" style={{ maxWidth: 'none' }}>
-        <p className="mb-12 text-xs uppercase tracking-[0.4em] text-gold">Selected Work</p>
-        <div className="work-list relative grid gap-x-6 gap-y-10 md:grid-cols-2 2xl:grid-cols-4">
-          <span aria-hidden="true" className="absolute left-0 right-0 top-0 hidden h-[3px] rounded-full md:block" style={{ background: 'linear-gradient(90deg, transparent, #6b5230 3%, #8a6a3a 50%, #6b5230 97%, transparent)' }} />
-          {projects.map((p, i) => (
-            <div key={p.n} className="hang-wrap">
-              <div className="hang pt-14" style={{ ['--d' as string]: `${-i * 1.3}s` }}>
-                <span aria-hidden="true" className="absolute left-[18%] top-0 h-14 w-px bg-gold/50" />
-                <span aria-hidden="true" className="absolute right-[18%] top-0 h-14 w-px bg-gold/50" />
-                <span aria-hidden="true" className="absolute left-[18%] top-0 h-3 w-2 -translate-x-1/2 -rotate-12 rounded-bl-full rounded-tr-full bg-gold" />
-                <span aria-hidden="true" className="absolute right-[18%] top-0 h-3 w-2 translate-x-1/2 rotate-12 rounded-bl-full rounded-tr-full bg-gold" />
-                <article className="work-item border border-gold/30 bg-ink/15 p-6 transition-colors duration-500 hover:border-gold/60">
-                  <p className="flex justify-between text-xs tracking-[0.3em] text-mute"><span>{p.n}</span><span>{p.year}</span></p>
-                  <h3 className="mt-3 font-display text-3xl font-light">{p.title}</h3>
-                  <p className="mt-2 text-xs uppercase tracking-[0.25em] text-gold">{p.tag}</p>
-                  <dl className="mt-5 space-y-3 text-[13px] leading-relaxed text-paper/80">
-                    {([['The brief', p.brief], ['What we did', p.approach], ['The result', p.result]] as const).map(([k, v]) => (
-                      <div key={k}><dt className="text-[10px] uppercase tracking-[0.3em] text-mute">{k}</dt><dd className="mt-1">{v}</dd></div>
-                    ))}
-                  </dl>
-                  <a href="#contact" className="mt-5 inline-block border-b border-gold/60 pb-1 text-[10px] uppercase tracking-[0.3em] transition-colors hover:text-gold">Talk about a project →</a>
-                </article>
-              </div>
-            </div>
-          ))}
-        </div>
+    <section id="work" className="section-shell px-6 py-32 md:px-12">
+      <h2 className="mb-12 text-center font-display text-5xl md:text-7xl">Selected work</h2>
+      <style>{`.fan .fan-card { background: linear-gradient(160deg, #26402a, #152419); } @media (min-width: 1024px) { .fan .fan-card { min-height: 26rem; } }`}</style>
+      <div className="fan">
+        {projects.map((p, i) => (
+          <article key={p.n} tabIndex={0} className="fan-card" style={{ ['--o' as string]: i - 1.5 }}>
+            <p className="flex justify-between text-sm font-semibold text-gold"><span>{p.tag}</span><span>{p.year}</span></p>
+            <h3 className="mt-3 font-display text-4xl">{p.title}</h3>
+            <dl className="mt-5 space-y-3 text-sm leading-relaxed">
+              {([['The brief', p.brief], ['What we did', p.approach], ['The result', p.result]] as const).map(([k, v]) => (
+                <div key={k}><dt className="font-semibold text-gold">{k}</dt><dd>{v}</dd></div>
+              ))}
+            </dl>
+          </article>
+        ))}
       </div>
     </section>
   )

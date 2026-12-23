@@ -1,11 +1,13 @@
-import { useEffect, useRef, type MouseEvent } from 'react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useHoverSelect } from '../hooks/useHoverSelect'
 
 gsap.registerPlugin(ScrollTrigger)
 
-const services = [
+export const slug = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+
+export const services = [
   {
     n: '01',
     title: 'Brand Identity',
@@ -40,6 +42,8 @@ export default function Services() {
   const root = useRef<HTMLElement>(null)
   const { active, bind } = useHoverSelect(0)
   const current = services[active]
+  const [open, setOpen] = useState(-1) // phones: tap a service to open it in place
+  const toggle = (i: number) => { setOpen((o) => (o === i ? -1 : i)); window.setTimeout(() => ScrollTrigger.refresh(), 300) }
   const weeks = parseInt(current.time.split('–')[1])
   const tilt = (e: MouseEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect()
@@ -81,18 +85,29 @@ export default function Services() {
               <h3>
                 <button
                   type="button"
+                  aria-expanded={open === i}
+                  onClick={() => toggle(i)}
                   className={`text-left font-display text-3xl font-light transition-all duration-500 md:text-5xl ${
                     active === i ? 'translate-x-3 text-paper' : 'text-paper/75'
                   }`}
                 >
                   {s.title}
+                  <span aria-hidden="true" className="ml-3 text-gold md:hidden">{open === i ? '−' : '+'}</span>
                 </button>
               </h3>
+              {open === i && (
+                <div className="detail-in col-span-2 mt-4 md:hidden">
+                  <p className="text-sm font-semibold text-gold">{s.time}</p>
+                  <p className="mt-2 text-sm leading-relaxed">{s.text}</p>
+                  <p className="mt-3 text-sm text-gold">{s.items.join(', ')}</p>
+                  <a href={`#/services/${slug(s.title)}`} className="pill mt-4 inline-block">View details</a>
+                </div>
+              )}
             </article>
           ))}
         </div>
 
-        <div className="service-panel self-start md:sticky md:top-32">
+        <div className="service-panel self-start max-md:hidden md:sticky md:top-32">
           <div onMouseMove={tilt} onMouseLeave={untilt} style={{ transition: 'transform .25s ease-out' }}>
             <div key={active} className="pop-card relative overflow-hidden border border-gold/25 bg-ink/80 p-8 md:p-10">
               <span aria-hidden="true" className="pointer-events-none absolute -right-2 -top-6 font-display text-[9rem] font-light leading-none text-transparent" style={{ WebkitTextStroke: '1px rgba(226,194,132,.2)' }}>{current.n}</span>
@@ -108,7 +123,7 @@ export default function Services() {
                   <li key={it} className="pop-chip border border-gold/40 px-3 py-1.5 text-[10px] uppercase tracking-[0.25em] text-gold" style={{ animationDelay: `${250 + i * 90}ms` }}>{it}</li>
                 ))}
               </ul>
-              <a href="#contact" className="relative mt-8 inline-block border-b border-gold/60 pb-1 text-[10px] uppercase tracking-[0.3em] transition-colors hover:text-gold">Start this →</a>
+              <a href={`#/services/${slug(current.title)}`} className="pill relative mt-8 inline-block">View details</a>
             </div>
           </div>
         </div>

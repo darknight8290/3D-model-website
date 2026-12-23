@@ -16,10 +16,10 @@ export default function FAQ() {
       <div className="lux-panel">
         <p className="mb-6 text-xs uppercase tracking-[0.4em] text-gold">Questions</p>
         <h2 className="mb-14 max-w-xl font-display text-4xl font-light leading-tight md:text-5xl">Answers before you ask.</h2>
-        <div className="border-b border-white/10">
+        <div className="space-y-3">
           {faqs.map(([q, a], i) => (
-            <div key={q} className="border-t border-white/10">
-              <button type="button" aria-expanded={open === i} onClick={() => setOpen(open === i ? -1 : i)} className="flex w-full items-center justify-between gap-6 py-6 text-left">
+            <div key={q} className={`faq-item ${open === i ? 'is-open' : ''}`}>
+              <button type="button" aria-expanded={open === i} onClick={() => setOpen(open === i ? -1 : i)} className="flex w-full items-center justify-between gap-6 py-5 text-left">
                 <span className={`font-display text-2xl font-light transition-colors md:text-3xl ${open === i ? 'text-gold' : 'text-paper'}`}>{q}</span>
                 <span className={`text-xl text-gold transition-transform duration-500 ${open === i ? 'rotate-45' : ''}`}>+</span>
               </button>

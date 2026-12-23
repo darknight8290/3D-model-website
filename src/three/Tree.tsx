@@ -1,9 +1,13 @@
+import { theme } from '../theme'
+import { useFrame } from '@react-three/fiber'
 import { useMemo } from 'react'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { WIND_GLSL } from './wind'
 import { U } from './uniforms'
 import StoryLeaves, { findSpots, type Spot } from './StoryLeaves'
+
+const RAIN_GLOW = new THREE.Color('#12300c')
 
 // Switch the crown's colour: 'gold' (warm amber, matches the site accent) or 'green'.
 const FOLIAGE_THEME: 'gold' | 'green' = 'gold'
@@ -69,10 +73,16 @@ function Foliage({ anchors, count, spots }: { anchors: Float32Array; count: numb
       emissive: new THREE.Color(EMISSIVE[FOLIAGE_THEME]), emissiveIntensity: 0.55,
       side: THREE.DoubleSide, 
     })
+    material.userData.green = { value: 0 }
+    material.userData.gold = material.emissive.clone()
     material.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, { uTime: U.uTime, uWind: U.uWind })
+      Object.assign(shader.uniforms, { uTime: U.uTime, uWind: U.uWind, uGreen: material.userData.green })
       shader.vertexShader = shader.vertexShader
+        .replace('#include <color_vertex>', `#include <color_vertex>
+          float lum = dot(vColor.rgb, vec3(0.3, 0.6, 0.1));
+          vColor.rgb = mix(vColor.rgb, lum * vec3(0.3, 1.35, 0.3), uGreen);`)
         .replace('#include <common>', `#include <common>
+          uniform float uGreen;
           attribute float aFlex;
           ${WIND_GLSL}`)
         .replace('#include <project_vertex>', `
@@ -127,6 +137,12 @@ function Foliage({ anchors, count, spots }: { anchors: Float32Array; count: numb
     leafMesh.renderOrder = 2
     return leafMesh
   }, [anchors, count, spots])
+  // rain turns the gold leaves green; they turn back when it stops
+  useFrame((_, dt) => {
+    const m = mesh.material as THREE.MeshLambertMaterial
+    const g = (m.userData.green.value = THREE.MathUtils.damp(m.userData.green.value, theme.rain ? 1 : 0, 0.9, dt))
+    m.emissive.lerpColors(m.userData.gold, RAIN_GLOW, g)
+  })
   return <primitive object={mesh} />
 }
 

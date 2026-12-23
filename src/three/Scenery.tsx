@@ -57,13 +57,15 @@ const NIGHT = new THREE.Color('#090b0b')
 const DAWN = new THREE.Color('#2b1a14')
 const DAY = new THREE.Color('#4c6b84')
 const sky = new THREE.Color()
+const LEAF_DRY = new THREE.Color('#c99b45')
+const LEAF_WET = new THREE.Color('#5f9a3a')
 const HILLS_NIGHT = ['#121914', '#0d1210'].map((c) => new THREE.Color(c))
 const HILLS_DAY = ['#2c4b3a', '#385c46'].map((c) => new THREE.Color(c))
-const GRASS_NIGHT = new THREE.Color('#4d4a22')
+const GRASS_NIGHT = new THREE.Color('#66702a')
 const GRASS_DAY = new THREE.Color('#7a8a3c')
 
 export default function Scenery() {
-  const blades = window.innerWidth < 768 ? 900 : 3500
+  const blades = window.innerWidth < 768 ? 4500 : 13500
   const falling = useRef<THREE.InstancedMesh>(null)
   const lanterns = useRef<(THREE.Sprite | null)[]>([])
   const flies = useRef<(THREE.Group | null)[]>([])
@@ -78,16 +80,34 @@ export default function Scenery() {
   }), [])
   const rings = useMemo(() => [hills(48, 6, 1), hills(62, 11, 4)], [])
   const grass = useMemo(() => {
-    const mesh = new THREE.InstancedMesh(new THREE.ConeGeometry(0.035, 0.5, 3), new THREE.MeshBasicMaterial({ color: '#4d4a22' }), blades)
+    // thin tapered blades that bend at the tip and sway gently
+    const blade = new THREE.PlaneGeometry(0.06, 0.45, 1, 3).translate(0, 0.225, 0)
+    const p = blade.getAttribute('position')
+    for (let i = 0; i < p.count; i++) {
+      const h = p.getY(i) / 0.45
+      p.setXYZ(i, p.getX(i) * (1 - h * 0.95), p.getY(i), h * h * 0.18)
+    }
+    const material = new THREE.MeshBasicMaterial({ color: '#4d4a22', side: THREE.DoubleSide })
+    material.userData.time = { value: 0 }
+    material.onBeforeCompile = (shader) => {
+      shader.uniforms.uTime = material.userData.time
+      shader.vertexShader = 'uniform float uTime;\n' + shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+        transformed.x += sin(uTime * 1.6 + instanceMatrix[3].x * 0.9 + instanceMatrix[3].z * 0.7) * position.y * position.y * 0.35;`)
+    }
+    const mesh = new THREE.InstancedMesh(blade, material, blades)
+    const shade = new THREE.Color()
     const o = new THREE.Object3D()
     for (let i = 0; i < blades; i++) {
-      const a = rand(i) * Math.PI * 2, r = 1.3 + Math.pow(rand(i, 1), 0.75) * 24
-      o.position.set(Math.sin(a) * r, 0.15, Math.cos(a) * r)
-      o.rotation.set((rand(i, 2) - 0.5) * 0.6, 0, (rand(i, 3) - 0.5) * 0.6)
-      o.scale.setScalar(0.5 + rand(i, 4))
+      const c = Math.floor(i / 9), a = rand(c) * Math.PI * 2, r = 1.2 + Math.sqrt(rand(c, 1)) * 26
+      o.position.set(Math.sin(a) * r + (rand(i, 10) - 0.5) * 0.7, 0, Math.cos(a) * r + (rand(i, 11) - 0.5) * 0.7)
+      o.rotation.set((rand(i, 2) - 0.5) * 0.5, rand(i, 5) * Math.PI * 2, (rand(i, 3) - 0.5) * 0.5)
+      const size = (0.55 + rand(c, 4) * 0.6) * (0.7 + rand(i, 4) * 0.6)
+      o.scale.set(1, size, size)
       if (o.position.z > 0 && o.position.z < 12.5 && Math.abs(o.position.x - Math.sin(o.position.z * 0.55) * 1.1) < 0.8) o.scale.setScalar(0)
       o.updateMatrix()
       mesh.setMatrixAt(i, o.matrix)
+      const k = 0.6 + rand(i, 12) * 0.75
+      mesh.setColorAt(i, shade.setRGB(k * (0.8 + rand(c, 13) * 0.4), k, k * 0.8))
     }
     return mesh
   }, [blades])
@@ -106,6 +126,8 @@ export default function Scenery() {
     ;(grass.material as THREE.MeshBasicMaterial).color.lerpColors(GRASS_NIGHT, GRASS_DAY, d)
 
     const t = still ? 0 : clock.elapsedTime
+    ;(grass.material as THREE.Material).userData.time.value = t
+    ;(falling.current?.material as THREE.MeshBasicMaterial | undefined)?.color.lerp(theme.rain ? LEAF_WET : LEAF_DRY, Math.min(1, dt))
     const { o, v, right, up } = tmp
 
     if (falling.current) {
