@@ -1,0 +1,18 @@
+.process-wrap { max-width: 40rem; }
+.process-list { position: relative; display: grid; gap: 1rem; }
+.process-line { position: absolute; left: 1.25rem; top: 0; bottom: 0; width: 2px; background: #8a6238; transform-origin: top; }
+.process-step { position: relative; display: grid; grid-template-columns: 2.5rem 1fr; gap: 1rem; align-items: start; }
+.process-num { position: relative; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; margin-top: 1rem; border-radius: 50%; border: 1px solid #f0cd85; background: #14170f; color: #f0cd85; font-size: .8rem; font-weight: 600; text-shadow: none; transition: background .3s, color .3s; }
+.process-step.is-open .process-num { background: #f0cd85; color: #14100a; box-shadow: 0 0 18px rgba(240,205,133,.55); }
+.process-card { pointer-events: auto; padding: 1.25rem 1.5rem; border-radius: 1.25rem; border: 1px solid rgba(240,205,133,.22); background: linear-gradient(165deg, rgba(34,46,28,.94), rgba(13,15,11,.94)); box-shadow: 0 14px 34px rgba(0,0,0,.45); text-shadow: none; transition: border-color .3s; }
+.process-card:hover, .process-step.is-open .process-card { border-color: #f0cd85; }
+.process-head { display: flex; width: 100%; align-items: center; gap: .75rem; text-align: left; cursor: pointer; }
+.process-stage { padding: .15rem .65rem; border-radius: 99px; background: rgba(240,205,133,.14); color: #f0cd85; font-size: .75rem; font-weight: 600; }
+.process-plus { margin-left: auto; color: #f0cd85; font-size: 1.5rem; transition: rotate .4s; }
+.is-open .process-plus { rotate: 45deg; }
+.process-points { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(240,205,133,.2); display: grid; gap: .5rem; font-size: .875rem; }
+.process-points li { position: relative; padding-left: 1.4rem; }
+.process-points li::before { content: ""; position: absolute; left: 0; top: .35rem; width: .6rem; height: .6rem; border-radius: 0 100% 0 100%; background: #f0cd85; }
+.process-get { margin-top: 1rem; padding: .75rem 1rem; border-radius: .75rem; background: rgba(240,205,133,.12); font-size: .875rem; }
+.process-get b { display: block; color: #f0cd85; }
+html.in-process .next-cue { display: none !important; }

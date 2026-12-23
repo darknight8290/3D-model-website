@@ -38,6 +38,9 @@ export const services = [
   },
 ]
 
+// same example images and order as the service pages
+export const shots = ['_1', '', '_3', '_2'].map((n) => `https://res.cloudinary.com/k2adrkfy/image/upload/f_auto,q_auto,w_500/v1798014208/images-look-so-similar-give-diff-unique-something${n}.webp`)
+
 export default function Services() {
   const root = useRef<HTMLElement>(null)
   const { active, bind } = useHoverSelect(0)
@@ -81,6 +84,7 @@ export default function Services() {
                 active === i ? 'is-active' : ''
               }`}
             >
+              <img src={shots[services.indexOf(s)]} alt="" loading="lazy" className="col-span-2 mb-4 h-36 w-full rounded-xl object-cover md:hidden" />
               <span className="text-xs tracking-[0.3em] text-mute">{s.n}</span>
               <h3>
                 <button

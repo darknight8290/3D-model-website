@@ -1,12 +1,8 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { setDay, theme } from '../theme'
-import { services, slug } from '../sections/Services'
+import { services, shots, slug } from '../sections/Services'
 import { EMAIL } from './ContactForm'
 import './navbar.css'
-
-// same example images and order as the service pages
-const img = (n: string) => `https://res.cloudinary.com/k2adrkfy/image/upload/f_auto,q_auto,w_500/v1798014208/images-look-so-similar-give-diff-unique-something${n}.webp`
-const shots = ['_1', '', '_3', '_2'].map(img)
 
 const links = ['About', 'Services', 'Work', 'Process', 'Contact']
 // back to front: colour, mouse depth, shape
@@ -37,6 +33,19 @@ export default function Navbar() {
     return () => { io.disconnect(); foot.disconnect() }
   }, [])
 
+  // phones: tuck the header and buttons away while scrolling down, bring them back on scroll up
+  useEffect(() => {
+    let last = window.scrollY
+    const onScroll = () => {
+      const y = window.scrollY
+      if (Math.abs(y - last) < 8) return
+      document.documentElement.classList.toggle('scrolled-down', y > last && y > 80)
+      last = y
+    }
+    addEventListener('scroll', onScroll, { passive: true })
+    return () => removeEventListener('scroll', onScroll)
+  }, [])
+
   // slide the gold pill under the hovered or current link
   useEffect(() => {
     const move = () => {
@@ -60,7 +69,7 @@ export default function Navbar() {
   const toggleDay = () => { setDay(!day); setDayState(!day) }
 
   return (
-    <header className="nav-wrap">
+    <header className={`nav-wrap ${open ? 'is-open' : ''}`}>
       <div className="nav-bar">
         <a href="#top" className="nav-logo" onClick={() => setOpen(false)}>MARKEXAINDIA</a>
         <nav className="nav-links" aria-label="Main" onMouseLeave={() => setHover('')}>

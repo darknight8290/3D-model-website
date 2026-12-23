@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
+import './process.css'
+
 gsap.registerPlugin(ScrollTrigger)
 
 // Each stage matches a part of the tree you are scrolling past.
@@ -66,6 +68,8 @@ export default function Process() {
           },
         },
       )
+      // the floating "Next" button would cover the cards, so it steps aside here
+      ScrollTrigger.create({ trigger: root.current, start: 'top 60%', end: 'bottom 40%', toggleClass: { targets: document.documentElement, className: 'in-process' } })
       gsap.from('.process-step', {
         opacity: 0,
         y: 40,
@@ -79,63 +83,41 @@ export default function Process() {
   }, [])
 
   return (
-    <section id="process" ref={root} className="section-shell px-8 py-28 md:pl-12 md:pr-[50%]">
-      <div className="lux-panel lux-panel--process ">
-      <p className="mb-16 text-xs uppercase tracking-[0.4em] text-gold">Process</p>
+    <section id="process" ref={root} className="section-shell px-5 py-28 md:px-12">
+      <div className="process-wrap">
+        <h2 className="font-display text-5xl md:text-6xl">How we work</h2>
+        <p className="mt-3 mb-10 text-paper/80">Four stages, from first call to launch. Tap a stage to see more.</p>
 
-      <div className="process-list relative space-y-12 pl-10">
-        <span className="process-line absolute left-0 top-0 h-full w-px origin-top bg-gold/60" />
-        {steps.map((s, i) => {
-          const isOpen = open === i
-          return (
-            <article key={s.n} className="process-step">
-              <h3>
-                <button
-                  type="button"
-                  aria-expanded={isOpen}
-                  onClick={() => toggle(i)}
-                  className="group flex w-full items-baseline gap-4 text-left"
-                >
-                  <span className="text-xs tracking-[0.3em] text-mute">{s.n}</span>
-                  <span
-                    className={`font-display text-3xl font-light transition-colors duration-500 md:text-4xl ${
-                      isOpen ? 'text-paper' : 'text-paper/75 group-hover:text-paper'
-                    }`}
-                  >
-                    {s.title}
-                  </span>
-                  <span className="text-[10px] uppercase tracking-[0.3em] text-gold">{s.stage}</span>
-                  <span
-                    aria-hidden
-                    className={`ml-auto text-xl text-gold transition-transform duration-500 ${isOpen ? 'rotate-45' : ''}`}
-                  >
-                    +
-                  </span>
-                </button>
-              </h3>
-              <p className="mt-3 max-w-sm text-sm text-mute">{s.text}</p>
-
-              <div
-                className={`grid transition-[grid-template-rows,opacity] duration-700 ease-out ${
-                  isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
-                }`}
-              >
-                <div className="overflow-hidden">
-                  <ul className="mt-5 max-w-sm space-y-2 border-l border-gold/40 pl-5 text-sm text-paper/80">
-                    {s.points.map((pt) => (
-                      <li key={pt}>{pt}</li>
-                    ))}
-                  </ul>
-                  <p className="mt-4 max-w-sm text-[10px] uppercase tracking-[0.25em] text-gold">
-                    You get: <span className="text-paper/80">{s.get}</span>
-                  </p>
+        <div className="process-list">
+          <span className="process-line" />
+          {steps.map((s, i) => {
+            const isOpen = open === i
+            return (
+              <article key={s.n} className={`process-step ${isOpen ? 'is-open' : ''}`}>
+                <span aria-hidden="true" className="process-num">{s.n}</span>
+                <div className="process-card">
+                  <h3>
+                    <button type="button" aria-expanded={isOpen} onClick={() => toggle(i)} className="process-head">
+                      <span className="font-display text-3xl">{s.title}</span>
+                      <span className="process-stage">{s.stage}</span>
+                      <span aria-hidden="true" className="process-plus">+</span>
+                    </button>
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-paper/85">{s.text}</p>
+                  <div className={`grid transition-[grid-template-rows,opacity,visibility] duration-700 ease-out ${isOpen ? 'visible grid-rows-[1fr] opacity-100' : 'invisible grid-rows-[0fr] opacity-0'}`}>
+                    <div className="overflow-hidden">
+                      <ul className="process-points">
+                        {s.points.map((pt) => <li key={pt}>{pt}</li>)}
+                      </ul>
+                      <p className="process-get"><b>You get</b>{s.get}</p>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </article>
-          )
-        })}
+              </article>
+            )
+          })}
+        </div>
       </div>
-          </div>
     </section>
   )
 }

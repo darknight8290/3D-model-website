@@ -45,3 +45,20 @@ nav[aria-label="Chapters"] { transition: opacity .3s, visibility .3s; }
 .at-footer nav[aria-label="Chapters"] { opacity: 0; visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .nav-col, .nav-services, .nav-contact, .nav-peaks svg { animation: none !important; } .nav-peaks > div { transform: none; } }
 @media (max-width: 767px) { header.nav-wrap { padding: 1rem 1rem 1.75rem; } .nav-wrap .nav-logo { font-size: 1rem; letter-spacing: .12em; } }
+
+/* phones */
+@media (max-width: 767px) {
+  header.nav-wrap, .fixed.bottom-4 { transition: translate .3s; }
+  html.scrolled-down header.nav-wrap:not(.is-open) { translate: 0 -100%; }
+  html.scrolled-down .fixed.bottom-4 { translate: 0 200%; }
+  .next-cue { display: none !important; }
+  .nav-wrap .nav-logo { font-size: .85rem; letter-spacing: .08em; }
+  .nav-menu .nav-grid { margin-top: 4.5rem; height: calc(100% - 4.5rem); padding-top: 1rem; }
+
+  /* services: dark forest cards with gold edges */
+  #services.section-shell { padding-inline: 1rem; }
+  .service-list > div:first-child { display: grid; gap: 1rem; border: 0; }
+  .service-list .service-row, .service-list .service-row.is-active { grid-template-columns: 2.5rem 1fr; padding: .75rem .75rem 1.25rem; border: 1px solid rgba(240,205,133,.35); border-radius: 1.25rem; background: linear-gradient(165deg, rgba(34,46,28,.96), rgba(13,15,11,.96)); box-shadow: 0 12px 30px rgba(0,0,0,.5); }
+  .service-list .service-row button { translate: none; transform: none; color: #f4f1ea; font-size: 1.6rem; }
+  .service-list .service-row .pill { display: inline-block; color: #14100a; background-color: #f0cd85; font-weight: 600; text-shadow: none; }
+}
