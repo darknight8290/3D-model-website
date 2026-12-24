@@ -1,0 +1,32 @@
+
+:root { --c1:#2c5545; --c2:#152b23; --ac:#ffd98a; --tx:#fbf5e6; --line:#ffffff2e; --rad:1.25rem; }
+/* one rich colour per item: pine, amber, lake, wine */
+.tone-0 { --c1:#2c5545; --c2:#152b23; }
+.tone-1 { --c1:#855222; --c2:#3f240d; }
+.tone-2 { --c1:#27536b; --c2:#102837; }
+.tone-3 { --c1:#713649; --c2:#351722; }
+.themed, .sp { color:var(--tx); text-shadow:none; }
+.themed { pointer-events:auto; background:linear-gradient(160deg,var(--c1),var(--c2)) !important; border:1px solid var(--line) !important; border-radius:var(--rad) !important; box-shadow:0 18px 40px #0008; }
+.themed [class*="text-paper"], .themed [class*="text-mute"] { color:var(--tx) !important; }
+.themed [class*="text-gold"] { color:var(--ac) !important; }
+.themed .pill { background-color:var(--ac); color:var(--c2); font-weight:700; }
+.themed .pop-chip { border-color:var(--ac); border-radius:99px; }
+@media (max-width:767px) { #services .service-row { background:linear-gradient(160deg,var(--c1),var(--c2)); border:1px solid var(--line); border-radius:var(--rad); color:var(--tx); text-shadow:none; margin-bottom:1rem; padding:.75rem .75rem 1.25rem; } }
+@keyframes wipe { from { clip-path:circle(0 at var(--px,50%) var(--py,50%)); } to { clip-path:circle(160% at var(--px,50%) var(--py,50%)); } }
+/* phones: full screen. Larger screens: a centred card over the dimmed site */
+.sheet { position:fixed; inset:0; z-index:80; overflow-y:auto; display:flex; background:var(--c2); animation:wipe .7s ease-in-out; }
+.sheet-card { position:relative; margin:auto; width:100%; display:grid; justify-items:center; gap:1.25rem; padding:2rem 1.5rem; text-align:center; color:var(--tx); }
+.sheet-card img { width:11rem; aspect-ratio:3/4; object-fit:cover; object-position:top; border-radius:6rem 6rem .75rem .75rem; }
+.sheet-info { display:grid; justify-items:center; gap:.75rem; }
+.sheet b { color:var(--ac); }
+.sheet button { margin-top:.5rem; padding:.7rem 1.8rem; border-radius:99px; background:var(--ac); color:var(--c1); font-weight:700; cursor:pointer; }
+@media (min-width:768px) {
+  .sheet { padding:2rem; background:#0a0805cc; }
+  .sheet-card { max-width:46rem; grid-template-columns:15rem 1fr; align-items:center; gap:2.5rem; padding:2.5rem; text-align:left; border-radius:1.5rem; border:1px solid var(--line); background:linear-gradient(160deg,var(--c1),var(--c2)); box-shadow:0 30px 80px #000a; }
+  .sheet-card img { width:100%; }
+  .sheet-info { justify-items:start; }
+}
+@media (prefers-reduced-motion:reduce) { .sheet, .sp { animation:none !important; } }
+@media (max-width:767px) { #services .service-row [class*="text-paper"], #services .service-row [class*="text-mute"] { color:var(--tx); } #services .service-row [class*="text-gold"] { color:var(--ac); } #services .service-row .pill { background-color:var(--ac); color:var(--c2); } }
+/* phones: fade the shade out at both ends, so sections have no hard-edged bands */
+@media (max-width:767px) { html .section-shell::before, html[data-time] .section-shell::before { background:linear-gradient(transparent, rgba(5,8,6,.45) 10rem, rgba(5,8,6,.45) calc(100% - 10rem), transparent); } }

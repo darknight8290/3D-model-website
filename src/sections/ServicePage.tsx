@@ -31,7 +31,7 @@ export default function ServicePage({ id }: { id: string }) {
   }, [])
 
   return (
-    <div ref={box} data-lenis-prevent className="sp">
+    <div ref={box} data-lenis-prevent className={`sp tone-${i % 4}`}>
       <style>{css}</style>
       <nav aria-label="Services" className="sp-nav">
         <a href="#/">← Home</a>
@@ -73,27 +73,27 @@ export default function ServicePage({ id }: { id: string }) {
 }
 
 const css = `
-.sp { position: fixed; inset: 0; z-index: 70; overflow-y: auto; background: #0e150f; color: #fff; padding: 0 clamp(1rem, 5vw, 5rem) 4rem; }
-.sp-nav { position: sticky; top: 0; z-index: 2; display: flex; gap: .5rem; overflow-x: auto; padding: 1rem 0; background: #0e150f; white-space: nowrap; }
-.sp-nav a { padding: .55rem 1.1rem; border-radius: 99px; border: 1px solid #ffffff33; font: 600 .85rem var(--font-sans); }
-.sp-nav a[aria-current] { background: #f0cd85; color: #14100a; }
+.sp { position: fixed; inset: 0; z-index: 70; overflow-y: auto; background: var(--c2); color: var(--tx); padding: 0 clamp(1rem, 5vw, 5rem) 4rem; animation: wipe .7s ease-in-out; }
+.sp-nav { position: sticky; top: 0; z-index: 2; display: flex; gap: .5rem; overflow-x: auto; padding: 1rem 0; background: var(--c2); white-space: nowrap; }
+.sp-nav a { padding: .55rem 1.1rem; border-radius: 99px; border: 1px solid var(--line); font: 600 .85rem var(--font-sans); }
+.sp-nav a[aria-current] { background: var(--ac); color: var(--c2); }
 .sp-in { max-width: 72rem; margin: auto; animation: sp-in .35s ease-out; }
 @keyframes sp-in { from { opacity: 0; transform: translateY(12px); } }
 .sp-hero { display: grid; gap: 2rem; align-items: center; padding-top: 2rem; }
 .sp header.sp-hero { background: none; }
 .sp h1 { font-size: clamp(2.6rem, 6vw, 5.5rem); line-height: 1.05; }
 .sp h2 { font-size: 2rem; margin: 4rem 0 1.25rem; }
-.sp-lead { font: 600 1.4rem var(--font-display); color: #f0cd85; margin: 1rem 0; }
-.sp-facts { display: flex; flex-wrap: wrap; gap: 1.5rem; margin-top: 1.5rem; font-size: 1.1rem; color: #f0cd85; }
-.sp-hero img { width: 100%; aspect-ratio: 4/5; max-height: 75vh; object-fit: cover; border-radius: 14rem 14rem 1.5rem 1.5rem; background: #1d2a1f; }
+.sp-lead { font: 600 1.4rem var(--font-display); color: var(--ac); margin: 1rem 0; }
+.sp-facts { display: flex; flex-wrap: wrap; gap: 1.5rem; margin-top: 1.5rem; font-size: 1.1rem; color: var(--ac); }
+.sp-hero img { width: 100%; aspect-ratio: 4/5; max-height: 75vh; object-fit: cover; border-radius: 14rem 14rem 1.5rem 1.5rem; background: var(--c1); }
 .sp-steps, .sp-more { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
-.sp-steps li { background: #17231a; border-radius: 1rem; padding: 1.25rem; font-weight: 600; }
-.sp-steps span { display: block; font: 800 2.5rem var(--font-display); color: #f0cd85; }
+.sp-steps li { background: var(--c1); border-radius: 1rem; padding: 1.25rem; font-weight: 600; }
+.sp-steps span { display: block; font: 800 2.5rem var(--font-display); color: var(--ac); }
 .sp-chips { display: flex; flex-wrap: wrap; gap: .75rem; }
-.sp-chips li { border: 1px solid #f0cd85; border-radius: 99px; padding: .7rem 1.2rem; }
+.sp-chips li { border: 1px solid var(--ac); border-radius: 99px; padding: .7rem 1.2rem; }
 .sp-more img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 1rem; }
 .sp-more span { display: block; margin-top: .6rem; font: 600 1.25rem var(--font-display); }
-.sp-cta { display: inline-block; margin-top: 3rem; padding: 1rem 1.8rem; border-radius: 99px; background: #f0cd85; color: #14100a; font-weight: 600; }
+.sp-cta { display: inline-block; margin-top: 3rem; padding: 1rem 1.8rem; border-radius: 99px; background: var(--ac); color: var(--c2); font-weight: 600; }
 @media (min-width: 860px) { .sp-hero { grid-template-columns: 1.1fr 1fr; gap: 4rem; } }
 @media (prefers-reduced-motion: reduce) { .sp-in { animation: none; } }
 `

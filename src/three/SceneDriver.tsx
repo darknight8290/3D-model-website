@@ -9,7 +9,7 @@ import { leafSpots } from './StoryLeaves'
 const SECTIONS = ['top', 'about', 'services', 'work', 'process', 'contact']
 // where each leaf sits on screen: 1 = right, -1 = left, 0 = centre
 const SIDES = [1, 0, 1, -1, 0]
-const ZOOM = 6 // camera distance from a leaf (smaller = closer)
+const ZOOM = 8 // camera distance from a leaf (smaller = closer)
 
 export default function SceneDriver({ bloomRef, reduceMotion, onSlow }: {
   bloomRef: RefObject<BloomEffect | null>
@@ -75,7 +75,7 @@ export default function SceneDriver({ bloomRef, reduceMotion, onSlow }: {
     // one view of the whole tree, then one for each leaf, always turning the same way
     let previous = 0
     const views = [
-      { angle: 0, r: 26 * fit, y: 5.5, lookR: 0, lookY: 5.8, side: 0 },
+      { angle: 0, r: 29 * fit, y: 5.8, lookR: 0, lookY: 6.8, side: 0 },
       ...leafSpots.map(({ center }, n) => {
         let angle = Math.atan2(center.x, center.z)
         while (angle < previous) angle += Math.PI * 2

@@ -1,5 +1,4 @@
-import './cards.css'
-
+import { useRef, type CSSProperties, type UIEvent } from 'react'
 // Placeholder stories: replace with real projects.
 export const projects = [
   {
@@ -41,29 +40,49 @@ export const projects = [
 ]
 
 // same order as the projects above; Cloudinary resizes and compresses each one
+import './cards.css'
+
 const photos = ['1798028884/give-another-4-with-unique-and-also-give-backgorun_3', '1798028885/give-another-4-with-unique-and-also-give-backgorun_2', '1798028885/give-another-4-with-unique-and-also-give-backgorun', '1798028886/give-another-4-with-unique-and-also-give-backgorun_1']
   .map((path) => `https://res.cloudinary.com/k2adrkfy/image/upload/f_auto,q_auto,w_900/v${path}.webp`)
 
-// Projects hang one below another from a single vine.
+// Cards slide sideways and pile up on the left, like a deck.
 export default function Work() {
+  const box = useRef<HTMLDivElement>(null)
+  const cards = () => Array.from(box.current!.querySelectorAll<HTMLElement>('.stack-card'))
+  const step = () => cards()[0].offsetWidth + 4 // card width + gap - visible edge
+  const move = (dir: number) => box.current!.scrollBy({ left: dir * step(), behavior: 'smooth' })
+  // a card shrinks a little as the next one slides over it
+  const onScroll = (e: UIEvent<HTMLDivElement>) => {
+    const x = e.currentTarget.scrollLeft, w = step()
+    cards().forEach((c, i) => c.style.setProperty('--cover', String(Math.min(1, Math.max(0, x / w - i)))))
+  }
   return (
-    <section id="work" className="section-shell px-6 py-32 md:px-12">
-      <h2 className="mb-12 text-center font-display text-5xl md:text-7xl">Selected work</h2>
-      <div className="vine">
-        {projects.map((p, i) => (
-          <article key={p.n} className="vine-item">
-            <img src={photos[i]} alt={p.title} loading="lazy" className="vine-photo" />
-            <div className="vine-card">
-              <p className="flex justify-between text-sm font-semibold text-gold"><span>{p.tag}</span><span>{p.year}</span></p>
-              <h3 className="mt-3 font-display text-3xl md:text-4xl">{p.title}</h3>
-              <dl className="mt-5 space-y-3 text-sm leading-relaxed">
-                {([['The brief', p.brief], ['What we did', p.approach], ['The result', p.result]] as const).map(([k, v]) => (
-                  <div key={k}><dt className="font-semibold text-gold">{k}</dt><dd>{v}</dd></div>
-                ))}
-              </dl>
-            </div>
-          </article>
-        ))}
+    <section id="work" className="section-shell px-5 py-32 md:px-12">
+      <div className="mx-auto max-w-4xl">
+        <h2 className="mb-10 font-display text-5xl md:text-7xl">Selected work</h2>
+        <div ref={box} className="stack" onScroll={onScroll} data-lenis-prevent-horizontal>
+          <div className="stack-track">
+            {projects.map((p, i) => (
+              <article key={p.n} className={`stack-card themed tone-${i}`} style={{ '--i': i } as CSSProperties}>
+                <img src={photos[i]} alt={p.title} loading="lazy" />
+                <div className="stack-body">
+                  <p className="flex justify-between text-sm font-semibold text-gold"><span>{p.tag}</span><span>{p.year}</span></p>
+                  <h3 className="mt-1 font-display text-3xl md:text-4xl">{p.title}</h3>
+                  <dl className="mt-3 space-y-2 text-sm leading-snug">
+                    {([['The brief', p.brief], ['What we did', p.approach], ['The result', p.result]] as const).map(([k, v]) => (
+                      <div key={k}><dt className="font-semibold text-gold">{k}</dt><dd>{v}</dd></div>
+                    ))}
+                  </dl>
+                </div>
+              </article>
+            ))}
+            <span className="stack-end" aria-hidden="true" />
+          </div>
+        </div>
+        <div className="stack-nav">
+          <button type="button" aria-label="Previous project" onClick={() => move(-1)}>←</button>
+          <button type="button" aria-label="Next project" onClick={() => move(1)}>→</button>
+        </div>
       </div>
     </section>
   )

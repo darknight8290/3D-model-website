@@ -29,7 +29,7 @@ export default function Grass({ sky }: { sky: THREE.Color }) {
   const wet = useRef(0)
   const hold = useRef(0)
   const mesh = useMemo(() => {
-    const count = window.innerWidth < 768 ? 2500 : 7500
+    const count = window.innerWidth < 768 ? 5000 : 7500
     const material = new THREE.ShaderMaterial({
       side: THREE.DoubleSide,
       uniforms: { uTime: { value: 0 }, uDay: { value: 0 }, uWet: { value: 0 }, uSky: { value: sky } },
@@ -67,11 +67,11 @@ export default function Grass({ sky }: { sky: THREE.Color }) {
     const m = new THREE.InstancedMesh(tuft(), material, count)
     const o = new THREE.Object3D()
     for (let i = 0; i < count; i++) {
-      const a = rand(i) * Math.PI * 2, r = 1.3 + Math.pow(rand(i, 2), 0.6) * 34
+      const a = rand(i) * Math.PI * 2, r = 1.3 + Math.pow(rand(i, 2), 0.6) * (count < 7500 ? 24 : 34)
       o.position.set(Math.sin(a) * r, 0, Math.cos(a) * r)
       o.rotation.y = rand(i, 3) * Math.PI * 2
       const size = (0.65 + rand(i, 4) * 0.6) * (r < 4 ? 0.6 : 1)
-      o.scale.set(1.15, size, 1.15)
+      o.scale.set(count < 7500 ? 1.4 : 1.15, size * (count < 7500 ? 1.25 : 1), 1.15)
       // keep the stone path clear
       if (o.position.z > 0 && o.position.z < 13 && Math.abs(o.position.x - Math.sin(o.position.z * 0.55) * 1.1) < 1) o.scale.setScalar(0)
       o.updateMatrix()

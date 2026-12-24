@@ -115,7 +115,11 @@ export default function Scenery() {
       const eased = rise * rise * (3 - 2 * rise)
       sprite.material.opacity = fade
       sprite.visible = fade > 0.01
-      sprite.position.copy(camera.position).addScaledVector(v, 110).addScaledVector(right, -51).addScaledVector(up, THREE.MathUtils.lerp(-28, 19, eased))
+      // keep both inside the screen, however narrow it is
+      const cam = camera as THREE.PerspectiveCamera
+      const half = 110 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * cam.aspect
+      sprite.scale.setScalar(Math.min(31, half * 0.95))
+      sprite.position.copy(camera.position).addScaledVector(v, 110).addScaledVector(right, -Math.min(51, half * 0.6)).addScaledVector(up, THREE.MathUtils.lerp(-28, cam.aspect < 1 ? 23 : 19, eased))
     }
     place(moon.current, 1 - d)
     place(sun.current, d)

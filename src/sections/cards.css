@@ -1,19 +1,13 @@
-.vine { position: relative; max-width: 62rem; margin-inline: auto; display: grid; gap: 2rem; }
-.vine::before { content: ""; position: absolute; top: 0; bottom: 0; left: .5rem; width: 3px; border-radius: 3px; background: linear-gradient(transparent, #8a6238 8%, #8a6238 92%, transparent); }
-.vine-item { position: relative; padding-left: 2rem; }
-/* a leaf where each card joins the vine */
-.vine-item::before { content: ""; position: absolute; top: 2rem; left: .5rem; width: 1.1rem; height: 1.1rem; border-radius: 0 100% 0 100%; background: #f0cd85; box-shadow: 0 0 14px rgba(240,205,133,.7); }
-.vine-card { pointer-events: auto; padding: 1.5rem; border-radius: 1.25rem; border: 1px solid rgba(240,205,133,.3); background: linear-gradient(165deg, rgba(34,46,28,.94), rgba(13,15,11,.94)); box-shadow: 0 18px 40px rgba(0,0,0,.5); text-shadow: none; transition: border-color .3s; }
-.vine-card:hover { border-color: #f0cd85; }
-.vine-photo { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; margin-bottom: .75rem; border-radius: 1.25rem; border: 1px solid rgba(240,205,133,.3); box-shadow: 0 18px 40px rgba(0,0,0,.5); pointer-events: auto; }
+.stack { container-type: inline-size; overflow-x: auto; scrollbar-width: none; pointer-events: auto; }
+.stack-track { display: flex; gap: 20px; width: max-content; }
+.stack-card { --w: min(84cqw, 56rem); position: sticky; left: calc(var(--i) * 16px); flex: none; width: var(--w); overflow: hidden; transform-origin: left center; scale: calc(1 - var(--cover, 0) * .07); box-shadow: -14px 0 28px #0007 !important; }
+.stack-card img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+.stack-body { padding: 1.25rem; }
+.stack-end { flex: none; width: max(0px, calc(100cqw - min(84cqw, 56rem) - 68px)); }
+.stack-nav { display: flex; gap: .75rem; margin-top: 1.25rem; }
+.stack-nav button { width: 3.25rem; height: 3.25rem; border-radius: 50%; background: #f2cf7e; color: #1a1406; font-size: 1.4rem; text-shadow: none; cursor: pointer; pointer-events: auto; }
 @media (min-width: 900px) {
-  .vine { max-width: 72rem; gap: 3rem; }
-  .vine::before { left: calc(50% - 1.5px); }
-  /* card on one side of the vine, photo on the other, swapping each time */
-  .vine-item { display: grid; grid-template-columns: 1fr 1fr; column-gap: 6rem; align-items: center; padding: 0; }
-  .vine-photo { grid-area: 1 / 2; margin: 0; }
-  .vine-card { grid-area: 1 / 1; }
-  .vine-item:nth-child(even) .vine-photo { grid-area: 1 / 1; }
-  .vine-item:nth-child(even) .vine-card { grid-area: 1 / 2; }
-  .vine-item::before { top: calc(50% - .55rem); left: calc(50% - .55rem); }
+  .stack-card { display: grid; grid-template-columns: 1fr 1fr; min-height: 28rem; }
+  .stack-card img { height: 100%; aspect-ratio: auto; }
+  .stack-body { align-self: center; padding: 2rem; }
 }

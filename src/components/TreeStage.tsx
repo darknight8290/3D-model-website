@@ -58,12 +58,13 @@ export default function TreeStage() {
 
   return (
     <>
-      <div className="fixed inset-0 z-0">
+      <div className="fixed inset-x-0 top-0 z-0 h-lvh">
         <Canvas
+          flat
           dpr={dpr}
           frameloop={paused ? 'never' : 'always'}
           camera={{ fov: 38, near: 0.1, far: 200, position: [0, 4.2, 17] }}
-          gl={{ antialias: false, powerPreference: 'high-performance' }}
+          gl={{ antialias: mobile, powerPreference: 'high-performance' }}
           onCreated={() => window.setTimeout(() => { setReady(true); window.dispatchEvent(new Event('scene-ready')) }, 700)}
         >
           <color attach="background" args={['#090b0b']} />
@@ -78,10 +79,10 @@ export default function TreeStage() {
           <Scenery />
           <Weather mobile={mobile} />
           <SceneDriver bloomRef={bloomRef} reduceMotion={reduceMotion} onSlow={onSlow} />
-          <EffectComposer multisampling={0}>
+          {!mobile && <EffectComposer multisampling={0}>
             <Bloom ref={bloomRef} mipmapBlur luminanceThreshold={0.28} luminanceSmoothing={0.42} intensity={1.05} radius={0.72} />
             <Vignette eskil={false} offset={0.25} darkness={0.78} />
-          </EffectComposer>
+          </EffectComposer>}
         </Canvas>
       </div>
 

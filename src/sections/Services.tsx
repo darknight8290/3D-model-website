@@ -3,6 +3,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useHoverSelect } from '../hooks/useHoverSelect'
 
+
 gsap.registerPlugin(ScrollTrigger)
 
 export const slug = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, '-')
@@ -72,7 +73,7 @@ export default function Services() {
   return (
     <section id="services" ref={root} className="section-shell px-8 py-28 md:px-12">
       <div className="lux-panel lux-panel--services">
-      <p className="mb-16 text-xs uppercase tracking-[0.4em] text-gold">Services</p>
+      <p className="mb-10 text-xs uppercase tracking-[0.4em] text-gold">Services</p>
 
       <div className="service-list grid gap-10 md:grid-cols-[1.1fr_1fr] md:gap-16 md:pr-24">
         <div className="border-b border-white/10">
@@ -80,7 +81,7 @@ export default function Services() {
             <article
               key={s.n}
               {...bind(i)}
-              className={`service-row group grid cursor-pointer grid-cols-[3rem_1fr] items-baseline border-t border-white/10 py-8 transition-colors duration-500 md:grid-cols-[5rem_1fr] ${
+              className={`tone-${i % 4} service-row group grid cursor-pointer grid-cols-[3rem_1fr] items-baseline border-t border-white/10 py-8 transition-colors duration-500 md:grid-cols-[5rem_1fr] ${
                 active === i ? 'is-active' : ''
               }`}
             >
@@ -113,7 +114,7 @@ export default function Services() {
 
         <div className="service-panel self-start max-md:hidden md:sticky md:top-32">
           <div onMouseMove={tilt} onMouseLeave={untilt} style={{ transition: 'transform .25s ease-out' }}>
-            <div key={active} className="pop-card relative overflow-hidden border border-gold/25 bg-ink/80 p-8 md:p-10">
+            <div key={active} className={`tone-${active % 4} themed pop-card relative overflow-hidden p-8 md:p-10`}>
               <span aria-hidden="true" className="pointer-events-none absolute -right-2 -top-6 font-display text-[9rem] font-light leading-none text-transparent" style={{ WebkitTextStroke: '1px rgba(226,194,132,.2)' }}>{current.n}</span>
               <p className="relative text-xs uppercase tracking-[0.3em] text-gold">{current.time}</p>
               <h4 className="relative mt-3 font-display text-3xl font-light">{current.title}</h4>

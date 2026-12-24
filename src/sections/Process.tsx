@@ -44,40 +44,19 @@ const steps = [
 
 export default function Process() {
   const root = useRef<HTMLElement>(null)
-  const [open, setOpen] = useState<number | null>(0)
+  const [open, setOpen] = useState(0)
+  const step = steps[open]
 
   const toggle = (i: number) => {
-    setOpen((o) => (o === i ? null : i))
+    setOpen(i)
     // the list height changed, so re-measure the scroll animations once it settles
     window.setTimeout(() => ScrollTrigger.refresh(), 750)
   }
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      gsap.fromTo(
-        '.process-line',
-        { scaleY: 0 },
-        {
-          scaleY: 1,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '.process-list',
-            start: 'top 70%',
-            end: 'bottom 60%',
-            scrub: true,
-          },
-        },
-      )
       // the floating "Next" button would cover the cards, so it steps aside here
       ScrollTrigger.create({ trigger: root.current, start: 'top 60%', end: 'bottom 40%', toggleClass: { targets: document.documentElement, className: 'in-process' } })
-      gsap.from('.process-step', {
-        opacity: 0,
-        y: 40,
-        duration: 1.1,
-        stagger: 0.2,
-        ease: 'power3.out',
-        scrollTrigger: { trigger: '.process-list', start: 'top 80%' },
-      })
     }, root)
     return () => ctx.revert()
   }, [])
@@ -86,36 +65,23 @@ export default function Process() {
     <section id="process" ref={root} className="section-shell px-5 py-28 md:px-12">
       <div className="process-wrap">
         <h2 className="font-display text-5xl md:text-6xl">How we work</h2>
-        <p className="mt-3 mb-10 text-paper/80">Four stages, from first call to launch. Tap a stage to see more.</p>
+        <p className="mt-3 mb-10 text-paper/80">Four stages, from first call to launch. Pick a ring to see each one.</p>
 
         <div className="process-list">
-          <span className="process-line" />
-          {steps.map((s, i) => {
-            const isOpen = open === i
-            return (
-              <article key={s.n} className={`process-step ${isOpen ? 'is-open' : ''}`}>
-                <span aria-hidden="true" className="process-num">{s.n}</span>
-                <div className="process-card">
-                  <h3>
-                    <button type="button" aria-expanded={isOpen} onClick={() => toggle(i)} className="process-head">
-                      <span className="font-display text-3xl">{s.title}</span>
-                      <span className="process-stage">{s.stage}</span>
-                      <span aria-hidden="true" className="process-plus">+</span>
-                    </button>
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-paper/85">{s.text}</p>
-                  <div className={`grid transition-[grid-template-rows,opacity,visibility] duration-700 ease-out ${isOpen ? 'visible grid-rows-[1fr] opacity-100' : 'invisible grid-rows-[0fr] opacity-0'}`}>
-                    <div className="overflow-hidden">
-                      <ul className="process-points">
-                        {s.points.map((pt) => <li key={pt}>{pt}</li>)}
-                      </ul>
-                      <p className="process-get"><b>You get</b>{s.get}</p>
-                    </div>
-                  </div>
-                </div>
-              </article>
-            )
-          })}
+          <div className="rings" role="tablist" aria-label="Stages" style={{ '--at': open } as React.CSSProperties}>
+            {steps.map((x, i) => (
+              <button key={x.n} type="button" role="tab" aria-selected={open === i} onClick={() => toggle(i)}>
+                <span className="ring" style={{ borderWidth: 2 + i * 2 }}>{x.n}</span>{x.title}
+              </button>
+            ))}
+          </div>
+          <article key={step.n} className={`tone-${open} themed stage pop-card`} role="tabpanel">
+            <p className="text-sm font-semibold text-gold">{step.stage}</p>
+            <h3 className="font-display text-4xl">{step.title}</h3>
+            <p className="mt-2">{step.text}</p>
+            <ul className="process-points">{step.points.map((pt) => <li key={pt}>{pt}</li>)}</ul>
+            <p className="process-get"><b>You get</b>{step.get}</p>
+          </article>
         </div>
       </div>
     </section>
