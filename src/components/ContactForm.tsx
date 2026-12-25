@@ -36,6 +36,8 @@ export default function ContactForm() {
 
   return (
     <form onSubmit={send} className="contact-fade pointer-events-auto mt-12 grid w-full max-w-xl gap-4 text-left md:grid-cols-2">
+      {/* honeypot: people can't see this, bots fill it in */}
+      <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px]" />
       <input className={field} name="name" placeholder="Your name" aria-label="Your name" required />
       <input className={field} name="email" type="email" placeholder="Your email" aria-label="Your email" required />
       <input className={`${field} md:col-span-2`} name="budget" placeholder="Budget (optional)" aria-label="Budget" />

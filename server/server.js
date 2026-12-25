@@ -1,11 +1,20 @@
 import express from 'express'
 import mongoose from 'mongoose'
 import cors from 'cors'
+import rateLimit from 'express-rate-limit'
 import { z } from 'zod'
 
-const app = express()   // 1. create the app first
-app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }))   // 2. then use it
+const app = express()
+app.set('trust proxy', 1) // needed on Render, to see each visitor's real IP
+app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }))
 app.use(express.json({ limit: '10kb' }))
+
+// one visitor can send 5 requests in 15 minutes
+const contactLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  message: { error: 'Too many messages. Please try again in 15 minutes.' },
+})
 
 const contactSchema = z.object({
   name: z.string('Name is required').trim().min(2, 'Name is too short').max(80),
@@ -19,7 +28,7 @@ const Enquiry = mongoose.model('Enquiry', new mongoose.Schema(
   { timestamps: true },
 ))
 
-// NEW: sends the email to you
+// sends the email to you
 async function sendNotification({ name, email, budget, message }) {
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
@@ -40,13 +49,16 @@ async function sendNotification({ name, email, budget, message }) {
 
 app.get('/api/health', (req, res) => res.json({ ok: true }))
 
-app.post('/api/contact', async (req, res) => {
+app.post('/api/contact', contactLimit, async (req, res) => {
+  // hidden field filled in = bot: pretend it worked, save nothing
+  if (req.body?.website) return res.status(201).json({ ok: true })
+
   const result = contactSchema.safeParse(req.body ?? {})
   if (!result.success) {
     return res.status(400).json({ error: result.error.issues[0].message })
   }
   await Enquiry.create(result.data)
-  sendNotification(result.data).catch((err) => console.error('Email failed:', err.message)) // NEW
+  sendNotification(result.data).catch((err) => console.error('Email failed:', err.message))
   res.status(201).json({ ok: true })
 })
 
