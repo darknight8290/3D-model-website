@@ -1,22 +1,37 @@
 import { useState, type FormEvent } from 'react'
 
-// Put your real details here. WhatsApp: country code + number, digits only (for India, 91 then 10 digits).
 export const EMAIL = 'hello@markesha.com'
 export const WHATSAPP = ''
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000'
 
 const field = 'w-full border-b border-white/20 bg-transparent py-3 text-sm text-paper outline-none placeholder:text-mute focus:border-gold'
 
 export default function ContactForm() {
   const [status, setStatus] = useState('')
+  const [sending, setSending] = useState(false)
 
-  const send = (e: FormEvent<HTMLFormElement>) => {
+  const send = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    const data = new FormData(e.currentTarget)
-    const viaWhatsApp = (e.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'whatsapp'
-    const text = `Name: ${data.get('name')}\nEmail: ${data.get('email')}\nBudget: ${data.get('budget') || 'Not sure yet'}\n\n${data.get('message')}`
-    if (viaWhatsApp) window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`, '_blank', 'noopener')
-    else window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent('New project enquiry')}&body=${encodeURIComponent(text)}`
-    setStatus(viaWhatsApp ? 'WhatsApp is opening. Press send there to finish.' : 'Your email app is opening. Press send there to finish.')
+    const form = e.currentTarget
+    setSending(true)
+    setStatus('Sending…')
+    try {
+      const res = await fetch(`${API_URL}/api/contact`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.fromEntries(new FormData(form))),
+      })
+      const data = await res.json()
+      if (res.ok) {
+        form.reset()
+        setStatus('Thank you! We have received your message.')
+      } else {
+        setStatus(data.error)
+      }
+    } catch {
+      setStatus('Could not send. Please try again.')
+    }
+    setSending(false)
   }
 
   return (
@@ -25,9 +40,8 @@ export default function ContactForm() {
       <input className={field} name="email" type="email" placeholder="Your email" aria-label="Your email" required />
       <input className={`${field} md:col-span-2`} name="budget" placeholder="Budget (optional)" aria-label="Budget" />
       <textarea className={`${field} md:col-span-2`} name="message" rows={3} placeholder="Tell us about your project" aria-label="Message" required />
-      <div className="flex flex-wrap justify-center gap-4 md:col-span-2">
-        <button className="pill" type="submit" value="email">Send by email</button>
-        {WHATSAPP && <button className="pill" type="submit" value="whatsapp">Send on WhatsApp</button>}
+      <div className="flex justify-center md:col-span-2">
+        <button className="pill" type="submit" disabled={sending}>{sending ? 'Sending…' : 'Send message'}</button>
       </div>
       <p aria-live="polite" className="text-center text-xs text-gold md:col-span-2">{status}</p>
     </form>
