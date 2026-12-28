@@ -1,4 +1,3 @@
-
 import express from 'express'
 import mongoose from 'mongoose'
 import cors from 'cors'
@@ -84,59 +83,30 @@ const Enquiry = mongoose.model(
   )
 )
 
-// Send notification using Resend
+// Send notification using Brevo
 async function sendNotification({ name, email, budget, message }) {
-  const apiKey = process.env.RESEND_API_KEY
-  const notifyEmail = process.env.NOTIFY_EMAIL
-  const fromEmail = process.env.RESEND_FROM_EMAIL
+  const { BREVO_API_KEY, SENDER_EMAIL, NOTIFY_EMAIL } = process.env
 
-  if (!apiKey) {
-    throw new Error('RESEND_API_KEY is missing')
+  if (!BREVO_API_KEY || !SENDER_EMAIL || !NOTIFY_EMAIL) {
+    throw new Error('Brevo settings are missing in .env')
   }
 
-  if (!notifyEmail) {
-    throw new Error('NOTIFY_EMAIL is missing')
-  }
-
-  if (!fromEmail) {
-    throw new Error('RESEND_FROM_EMAIL is missing')
-  }
-
-  const response = await fetch('https://api.resend.com/emails', {
+  const response = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      'Content-Type': 'application/json',
-    },
+    headers: { 'api-key': BREVO_API_KEY, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      from: fromEmail,
-      to: [notifyEmail],
-      reply_to: email,
+      sender: { name: 'MarkexaIndia Website', email: SENDER_EMAIL },
+      to: [{ email: NOTIFY_EMAIL }],
+      replyTo: { email, name },
       subject: `New enquiry from ${name}`,
-      text: [
-        'NEW WEBSITE ENQUIRY',
-        '',
-        `Name: ${name}`,
-        `Email: ${email}`,
-        `Budget: ${budget || 'Not given'}`,
-        '',
-        'Message:',
-        message,
-      ].join('\n'),
+      textContent: `Name: ${name}\nEmail: ${email}\nBudget: ${budget || 'Not given'}\n\nMessage:\n${message}`,
     }),
   })
 
   const data = await response.json().catch(() => ({}))
+  if (!response.ok) throw new Error(data.message || `Brevo failed: ${response.status}`)
 
-  if (!response.ok) {
-    throw new Error(
-      data.message || data.error || `Resend failed: ${response.status}`
-    )
-  }
-
-  console.log('Resend accepted email:', data.id)
-
-  return data
+  console.log('Brevo accepted email:', data.messageId)
 }
 
 // Health check
@@ -175,7 +145,7 @@ app.post('/api/contact', contactLimit, async (req, res) => {
 
     return res.status(201).json({
       ok: true,
-      message: 'Enquiry saved and notification accepted by Resend',
+      message: 'Enquiry saved and notification accepted by Brevo',
     })
   } catch (error) {
     console.error('Contact submission error:', error)

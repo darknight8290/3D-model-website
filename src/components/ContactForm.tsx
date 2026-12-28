@@ -2,7 +2,8 @@ import { useState, type FormEvent } from 'react'
 
 export const EMAIL = 'hello@markesha.com'
 export const WHATSAPP = ''
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000'
+// local computer uses the local backend; the live site uses the Render backend
+const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:4000' : 'https://threed-model-website-backend.onrender.com')
 
 const field = 'w-full border-b border-white/20 bg-transparent py-3 text-sm text-paper outline-none placeholder:text-mute focus:border-gold'
 
@@ -24,7 +25,7 @@ export default function ContactForm() {
       const data = await res.json()
       if (res.ok) {
         form.reset()
-        setStatus('Thank you! We have received your message.')
+        setStatus('Email sent successfully! We will get back to you soon.')
       } else {
         setStatus(data.error)
       }
