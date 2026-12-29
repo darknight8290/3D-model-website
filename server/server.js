@@ -1,161 +1,28 @@
 import express from 'express'
-import mongoose from 'mongoose'
 import cors from 'cors'
-import { rateLimit } from 'express-rate-limit'
-import { z } from 'zod'
+import connectDB from './config/db.js'
+
+import contactRoutes from './routes/contactRoutes.js'
+import healthRoutes from './routes/healthRoutes.js'
 
 const app = express()
 
 // Trust Render proxy
 app.set('trust proxy', 1)
 
-// Middleware
+// CORS middleware
 app.use(
   cors({
     origin: process.env.CLIENT_URL || 'http://localhost:5173',
   })
 )
 
+// JSON middleware
 app.use(express.json({ limit: '10kb' }))
 
-// Rate limit: 5 submissions per visitor in 15 minutes
-const contactLimit = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 5,
-  standardHeaders: 'draft-8',
-  legacyHeaders: false,
-  message: {
-    error: 'Too many messages. Please try again in 15 minutes.',
-  },
-})
-
-// Contact form validation
-const contactSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(2, 'Name is too short')
-    .max(80, 'Name is too long'),
-
-  email: z
-    .string()
-    .trim()
-    .pipe(z.email('Enter a valid email')),
-
-  budget: z
-    .string()
-    .trim()
-    .max(50)
-    .optional(),
-
-  message: z
-    .string()
-    .trim()
-    .min(10, 'Message is too short')
-    .max(2000, 'Message is too long'),
-})
-
-// MongoDB Enquiry Model
-const Enquiry = mongoose.model(
-  'Enquiry',
-  new mongoose.Schema(
-    {
-      name: {
-        type: String,
-        required: true,
-      },
-      email: {
-        type: String,
-        required: true,
-      },
-      budget: {
-        type: String,
-        default: '',
-      },
-      message: {
-        type: String,
-        required: true,
-      },
-    },
-    {
-      timestamps: true,
-    }
-  )
-)
-
-// Send notification using Brevo
-async function sendNotification({ name, email, budget, message }) {
-  const { BREVO_API_KEY, SENDER_EMAIL, NOTIFY_EMAIL } = process.env
-
-  if (!BREVO_API_KEY || !SENDER_EMAIL || !NOTIFY_EMAIL) {
-    throw new Error('Brevo settings are missing in .env')
-  }
-
-  const response = await fetch('https://api.brevo.com/v3/smtp/email', {
-    method: 'POST',
-    headers: { 'api-key': BREVO_API_KEY, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      sender: { name: 'MarkexaIndia Website', email: SENDER_EMAIL },
-      to: [{ email: NOTIFY_EMAIL }],
-      replyTo: { email, name },
-      subject: `New enquiry from ${name}`,
-      textContent: `Name: ${name}\nEmail: ${email}\nBudget: ${budget || 'Not given'}\n\nMessage:\n${message}`,
-    }),
-  })
-
-  const data = await response.json().catch(() => ({}))
-  if (!response.ok) throw new Error(data.message || `Brevo failed: ${response.status}`)
-
-  console.log('Brevo accepted email:', data.messageId)
-}
-
-// Health check
-app.get('/api/health', (req, res) => {
-  res.json({
-    ok: true,
-    message: 'Backend is running',
-    database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
-  })
-})
-
-// Contact form API
-app.post('/api/contact', contactLimit, async (req, res) => {
-  // Honeypot spam protection
-  if (req.body?.website) {
-    return res.status(201).json({ ok: true })
-  }
-
-  // Validate form data
-  const result = contactSchema.safeParse(req.body ?? {})
-
-  if (!result.success) {
-    return res.status(400).json({
-      error: result.error.issues[0].message,
-    })
-  }
-
-  try {
-    // First save enquiry in MongoDB
-    const enquiry = await Enquiry.create(result.data)
-
-    console.log('Enquiry saved:', enquiry._id.toString())
-
-    // Then send notification email
-    await sendNotification(result.data)
-
-    return res.status(201).json({
-      ok: true,
-      message: 'Enquiry saved and notification accepted by Brevo',
-    })
-  } catch (error) {
-    console.error('Contact submission error:', error)
-
-    return res.status(500).json({
-      error:
-        'Your enquiry could not be fully processed. Please try again later.',
-    })
-  }
-})
+// API routes
+app.use('/api/contact', contactRoutes)
+app.use('/api/health', healthRoutes)
 
 // Global error handler
 app.use((err, req, res, next) => {
@@ -171,18 +38,18 @@ app.use((err, req, res, next) => {
   })
 })
 
-// Connect MongoDB and start server
+// Connect database and start server
 const PORT = process.env.PORT || 4000
 
 try {
-  await mongoose.connect(process.env.MONGODB_URI)
-
-  console.log('Database connected')
+  await connectDB()
 
   app.listen(PORT, () => {
     console.log(`API running on port ${PORT}`)
   })
+
 } catch (error) {
   console.error('Server startup failed:', error)
+
   process.exit(1)
 }
