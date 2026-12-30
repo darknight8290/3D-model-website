@@ -7,7 +7,15 @@ import { WIND_GLSL } from './wind'
 import { U } from './uniforms'
 import StoryLeaves, { findSpots, type Spot } from './StoryLeaves'
 
-const RAIN_GLOW = new THREE.Color('#12300c')
+// two leaf colours, glow, and how many leaves drop, for each season
+const LOOKS = {
+  classic: { a: [1, 1, 1], b: [1, 1, 1], mix: 0, bare: 0, glow: EMISSIVE_GOLD() },
+  spring: { a: [0.7, 1.5, 0.45], b: [2.3, 0.8, 1.3], mix: 1, bare: 0, glow: '#3a1828' },
+  monsoon: { a: [0.25, 1.2, 0.25], b: [0.4, 1.4, 0.3], mix: 1, bare: 0, glow: '#12300c' },
+  autumn: { a: [2.3, 0.8, 0.1], b: [1.6, 0.25, 0.08], mix: 1, bare: 0.25, glow: '#3a1505' },
+  winter: { a: [1.5, 1.8, 2.1], b: [0.9, 1.1, 1.5], mix: 1, bare: 0.7, glow: '#1c2836' },
+}
+function EMISSIVE_GOLD() { return '#4a3510' }
 
 // Switch the crown's colour: 'gold' (warm amber, matches the site accent) or 'green'.
 const FOLIAGE_THEME: 'gold' | 'green' = 'gold'
@@ -73,20 +81,22 @@ function Foliage({ anchors, count, spots }: { anchors: Float32Array; count: numb
       emissive: new THREE.Color(EMISSIVE[FOLIAGE_THEME]), emissiveIntensity: 0.55,
       side: THREE.DoubleSide, 
     })
-    material.userData.green = { value: 0 }
-    material.userData.gold = material.emissive.clone()
+    const season = { uA: { value: new THREE.Vector3(1, 1, 1) }, uB: { value: new THREE.Vector3(1, 1, 1) }, uMix: { value: 0 }, uBare: { value: 0 } }
+    material.userData.season = season
     material.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, { uTime: U.uTime, uWind: U.uWind, uGreen: material.userData.green })
+      Object.assign(shader.uniforms, { uTime: U.uTime, uWind: U.uWind, ...season })
       shader.vertexShader = shader.vertexShader
         .replace('#include <color_vertex>', `#include <color_vertex>
           float lum = dot(vColor.rgb, vec3(0.3, 0.6, 0.1));
-          vColor.rgb = mix(vColor.rgb, lum * vec3(0.3, 1.35, 0.3), uGreen);`)
+          float pick = fract(sin(dot(instanceMatrix[3].xyz, vec3(12.9, 78.2, 37.7))) * 43758.5);
+          vColor.rgb = mix(vColor.rgb, lum * mix(uA, uB, step(0.6, pick)), uMix);`)
         .replace('#include <common>', `#include <common>
-          uniform float uGreen;
+          uniform vec3 uA; uniform vec3 uB; uniform float uMix; uniform float uBare;
           attribute float aFlex;
           ${WIND_GLSL}`)
         .replace('#include <project_vertex>', `
-          vec4 mvPosition = vec4(transformed, 1.0);
+          float drop = fract(sin(dot(instanceMatrix[3].xyz, vec3(39.3, 11.1, 83.1))) * 24634.6);
+          vec4 mvPosition = vec4(transformed * (1.0 - step(drop, uBare)), 1.0);
           #ifdef USE_INSTANCING
             vec3 anchor = (instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
             mvPosition = instanceMatrix * mvPosition;
@@ -137,11 +147,18 @@ function Foliage({ anchors, count, spots }: { anchors: Float32Array; count: numb
     leafMesh.renderOrder = 2
     return leafMesh
   }, [anchors, count, spots])
-  // rain turns the gold leaves green; they turn back when it stops
+  // leaves ease into each season's colours; rain alone still turns them green
+  const goal = useMemo(() => ({ v: new THREE.Vector3(), c: new THREE.Color() }), [])
   useFrame((_, dt) => {
     const m = mesh.material as THREE.MeshLambertMaterial
-    const g = (m.userData.green.value = THREE.MathUtils.damp(m.userData.green.value, theme.rain ? 1 : 0, 0.9, dt))
-    m.emissive.lerpColors(m.userData.gold, RAIN_GLOW, g)
+    const u = m.userData.season
+    const look = LOOKS[theme.rain ? 'monsoon' : theme.season]
+    const k = 1 - Math.exp(-1.2 * dt)
+    u.uA.value.lerp(goal.v.fromArray(look.a), k)
+    u.uB.value.lerp(goal.v.fromArray(look.b), k)
+    u.uMix.value += (look.mix - u.uMix.value) * k
+    u.uBare.value += (look.bare - u.uBare.value) * k
+    m.emissive.lerp(goal.c.set(look.glow), k)
   })
   return <primitive object={mesh} />
 }

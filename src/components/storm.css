@@ -1,0 +1,4 @@
+.storm { position: fixed; inset: 0; z-index: 5; pointer-events: none; opacity: 0; }
+.storm svg { position: absolute; top: 0; left: var(--x, 50%); height: 55vh; fill: #eef4ff; filter: drop-shadow(0 0 14px #9fc2ff); }
+.storm.flash { background: rgba(190, 210, 255, .18); animation: flash .9s ease-out; }
+@keyframes flash { 0%, 35% { opacity: 0; } 8%, 45% { opacity: 1; } 100% { opacity: 0; } }

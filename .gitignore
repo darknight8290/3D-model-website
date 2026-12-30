@@ -1,18 +1,30 @@
-# Environment variables
-.env
-.env.*
-
-# Google credentials
-credentials/
-
 # Logs
 logs
 *.log
 npm-debug.log*
 yarn-debug.log*
+yarn-error.log*
 pnpm-debug.log*
+lerna-debug.log*
 
-# Dependencies and build
-node_modules/
-dist/
-dist-ssr/
+node_modules
+dist
+dist-ssr
+*.local
+
+# Secrets - never push these
+.env
+.env.*
+!.env.example
+server/credentials/
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

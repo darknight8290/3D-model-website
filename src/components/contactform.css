@@ -1,0 +1,18 @@
+.letter-wrap { position: relative; width: 100%; max-width: 36rem; margin-top: 3rem; }
+#contact .letter { display: grid; gap: 1.1rem; padding: 2rem; text-align: left; color: #2b2418; background: linear-gradient(160deg, #fbf5e6, #ecdfc0); border-radius: 14px; box-shadow: 0 24px 60px rgba(0,0,0,.45); text-shadow: none; transition: transform .7s cubic-bezier(.5,-.3,.7,1), opacity .5s; }
+.letter .wide { grid-column: 1 / -1; }
+.letter-title { grid-column: 1 / -1; font-family: "Cormorant Garamond", serif; font-size: 1.8rem; color: #2b2418; }
+.letter label { font-size: .75rem; color: #7a6a4c; }
+#contact .letter-field { display: block; width: 100%; padding: .5rem 0; background: transparent; border: 0; border-bottom: 1px dashed #a8946a; color: #2b2418; font-size: 1rem; outline: none; resize: vertical; }
+#contact .letter-field:focus { border-bottom: 1px solid #6b5230; }
+#contact .letter-field::placeholder { color: #a39577; }
+/* the letter folds into the bird, then comes back empty-handed */
+#contact .letter.taken { transform: scale(.08) rotate(-8deg); opacity: 0; transition-delay: .5s; pointer-events: none; }
+.bird { position: absolute; left: 50%; top: 45%; width: 9rem; margin-left: -4.5rem; pointer-events: none; animation: fetch 3.2s ease-in-out forwards; }
+.bird .wing { transform-origin: 32px 32px; animation: flap .22s ease-in-out infinite alternate; }
+.bird .mail { opacity: 0; animation: grab .1s 1.3s forwards; }
+@keyframes fetch { 0% { translate: -60vw -30vh; opacity: 0; } 15% { opacity: 1; } 38%, 50% { translate: 0 0; } 100% { translate: 60vw -60vh; opacity: 0; } }
+@keyframes flap { to { transform: scaleY(-.5); } }
+@keyframes grab { to { opacity: 1; } }
+@media (min-width: 768px) { .letter { grid-template-columns: 1fr 1fr; } }
+@media (prefers-reduced-motion: reduce) { .bird { display: none; } .letter { transition: none; } }

@@ -5,6 +5,7 @@ import { WhatsAppButton } from './components/ContactForm'
 import Footer from './components/Footer'
 import ServicePage from './sections/ServicePage'
 import { useEffect, useState } from 'react'
+import Storm from './components/Storm'
 import Loader from './components/Loader'
 import Controls from './components/Controls'
 import FAQ from './sections/FAQ'
@@ -42,6 +43,7 @@ export default function App() {
       <Loader />
       {service && <ServicePage id={service} />}
       <Controls />
+      <Storm />
       <div className="scroll-progress" aria-hidden="true" />
       <ErrorBoundary>
         <Suspense fallback={null}>

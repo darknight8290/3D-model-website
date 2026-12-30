@@ -30,7 +30,7 @@ export async function appendEnquiryToSheet(enquiry) {
     const response = await sheets.spreadsheets.values.append({
       spreadsheetId,
       range: 'Sheet1!A:E',
-      valueInputOption: 'USER_ENTERED',
+      valueInputOption: 'RAW',
       insertDataOption: 'INSERT_ROWS',
       requestBody: {
         values,
