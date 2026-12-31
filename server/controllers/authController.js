@@ -1,4 +1,3 @@
-
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
 import Admin from '../models/Admin.js'
@@ -16,12 +15,20 @@ const createToken = (admin) => {
   )
 }
 
-const cookieOptions = {
+const isProduction = process.env.NODE_ENV === 'production'
+
+// The live frontend and API are on different sites, so the cookie
+// needs SameSite=None (which requires Secure) in production.
+const baseCookieOptions = {
   httpOnly: true,
-  secure: process.env.NODE_ENV === 'production',
-  sameSite: 'lax',
-  maxAge: 24 * 60 * 60 * 1000,
+  secure: isProduction,
+  sameSite: isProduction ? 'none' : 'lax',
   path: '/',
+}
+
+const cookieOptions = {
+  ...baseCookieOptions,
+  maxAge: 24 * 60 * 60 * 1000,
 }
 
 export const login = async (req, res) => {
@@ -88,12 +95,7 @@ export const login = async (req, res) => {
 }
 
 export const logout = (req, res) => {
-  res.clearCookie('admin_token', {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    path: '/',
-  })
+  res.clearCookie('admin_token', baseCookieOptions)
 
   return res.status(200).json({
     ok: true,
