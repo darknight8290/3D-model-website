@@ -1,7 +1,8 @@
-
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Eye, EyeOff, LockKeyhole, Mail, ArrowRight } from 'lucide-react'
+
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000'
 
 export default function AdminLogin() {
   const navigate = useNavigate()
@@ -18,17 +19,14 @@ export default function AdminLogin() {
     setLoading(true)
 
     try {
-      const response = await fetch(
-        'http://localhost:4000/api/auth/login',
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          credentials: 'include',
-          body: JSON.stringify({ email, password }),
-        }
-      )
+      const response = await fetch(`${API_URL}/api/auth/login`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({ email, password }),
+      })
 
       const data = await response.json()
 
@@ -51,7 +49,6 @@ export default function AdminLogin() {
   return (
     <div className="min-h-screen bg-[#080B12] text-white flex items-center justify-center px-5 py-12">
       <div className="w-full max-w-md">
-
         <div className="text-center mb-10">
           <div className="w-14 h-14 mx-auto mb-5 rounded-2xl bg-[#C9943A]/15 border border-[#C9943A]/30 flex items-center justify-center">
             <LockKeyhole size={25} className="text-[#C9943A]" />
@@ -80,10 +77,7 @@ export default function AdminLogin() {
             </label>
 
             <div className="relative">
-              <Mail
-                size={18}
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-white/35"
-              />
+              <Mail size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/35" />
 
               <input
                 type="email"
@@ -103,10 +97,7 @@ export default function AdminLogin() {
             </label>
 
             <div className="relative">
-              <LockKeyhole
-                size={18}
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-white/35"
-              />
+              <LockKeyhole size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/35" />
 
               <input
                 type={showPassword ? 'text' : 'password'}
@@ -130,10 +121,7 @@ export default function AdminLogin() {
           </div>
 
           {error && (
-            <div
-              role="alert"
-              className="rounded-lg border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-300"
-            >
+            <div role="alert" className="rounded-lg border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-300">
               {error}
             </div>
           )}
@@ -144,7 +132,6 @@ export default function AdminLogin() {
             className="w-full h-13 rounded-xl bg-[#C9943A] text-[#080B12] font-semibold flex items-center justify-center gap-3 hover:bg-[#D9A84E] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {loading ? 'Signing in...' : 'Sign In'}
-
             {!loading && <ArrowRight size={18} />}
           </button>
 
@@ -156,7 +143,6 @@ export default function AdminLogin() {
         <p className="text-center text-xs text-white/30 mt-8">
           © {new Date().getFullYear()} Active Theory. Admin Access.
         </p>
-
       </div>
     </div>
   )
