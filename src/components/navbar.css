@@ -62,3 +62,49 @@ nav[aria-label="Chapters"] { transition: opacity .3s, visibility .3s; }
   .service-list .service-row button { translate: none; transform: none; color: #f4f1ea; font-size: 1.6rem; }
   .service-list .service-row .pill { display: inline-block; color: #14100a; background-color: #f0cd85; font-weight: 600; text-shadow: none; }
 }
+
+
+/* Admin login icon */
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+}
+
+.nav-admin-link {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  color: #f0cd85;
+  border: 1px solid rgba(240, 205, 133, 0.4);
+  border-radius: 50%;
+  background: rgba(240, 205, 133, 0.08);
+  transition: all 0.25s ease;
+}
+
+.nav-admin-link:hover {
+  color: #14100a;
+  background: #f0cd85;
+  border-color: #f0cd85;
+  transform: translateY(-2px);
+}
+
+.nav-admin-link:focus-visible {
+  outline: 2px solid #f0cd85;
+  outline-offset: 4px;
+}
+
+@media (max-width: 767px) {
+  .nav-actions {
+    gap: 8px;
+  }
+
+  .nav-admin-link {
+    width: 30px;
+    height: 30px;
+  }
+}
